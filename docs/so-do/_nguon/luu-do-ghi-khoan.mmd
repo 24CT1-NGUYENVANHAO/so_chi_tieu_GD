@@ -1,0 +1,20 @@
+flowchart TD
+  A([Nhận dòng lệnh GHI từ XuLyLenh]) --> B[Tách thành 7 tham số:<br/>loai, danhMuc, soTien, ngay, nguoiGhi, ghiChu]
+  B --> C{Đủ 7 tham số?}
+  C -- không --> E1[/Trả Loi: thiếu tham số/]
+  C -- có --> D{soTien là số thực lớn hơn 0?}
+  D -- không --> E2[/Trả Loi: số tiền không hợp lệ/]
+  D -- có --> F{ngay đúng dạng yyyy-MM-dd?}
+  F -- không --> E3[/Trả Loi: ngày không hợp lệ/]
+  F -- có --> G{danhMuc có trong enum DanhMuc?}
+  G -- không --> E4[/Trả Loi: danh mục không tồn tại/]
+  G -- có --> H[[synchronized: vào vùng khoá]]
+  H --> I[Cấp id mới và thêm KhoanChi vào cacKhoan]
+  I --> J[Ghi toàn bộ sổ ra data/so-chi-tieu.csv]
+  J --> K{Ghi tệp thành công?}
+  K -- không --> L[Xoá khoản vừa thêm, giữ sổ như trước]
+  L --> L2[/Trả Loi: lỗi lưu trữ/]
+  K -- có --> M[/Trả Ok kèm id vừa cấp/]
+  L2 --> N[[Ra khỏi vùng khoá trong finally]]
+  M --> N
+  N --> O([Kết thúc, gửi phản hồi cho client])

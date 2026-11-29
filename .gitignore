@@ -1,0 +1,7 @@
+bin/
+*.class
+data/*.csv
+data/bao-cao-*.txt
+.superpowers/
+*.log
+!data/.gitkeep

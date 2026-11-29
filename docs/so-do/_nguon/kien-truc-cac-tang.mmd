@@ -1,0 +1,45 @@
+flowchart TD
+  subgraph GD["Tầng giao diện — giaodien"]
+    CLI["ClientTcp<br/>gõ lệnh GHI / XEM / TONG"]
+  end
+
+  subgraph MANG["Tầng mạng — mang"]
+    SRV["MayChuTcp<br/>ServerSocket + ExecutorService<br/>mỗi client một luồng"]
+    XL["XuLyLenh<br/>tách lệnh, đổi tham số, định dạng trả lời"]
+  end
+
+  subgraph NV["Tầng nghiệp vụ — nghiepvu"]
+    SCT["SoChiTieu<br/>ghi, sửa, xoá, xem, tổng hợp<br/>synchronized"]
+    NS["NganSach<br/>hạn mức tháng"]
+    BC["BaoCao<br/>dựng nội dung báo cáo tháng"]
+    NEN["DichVuNen<br/>ScheduledExecutorService"]
+  end
+
+  subgraph LT["Tầng lưu trữ — luutru"]
+    CSV["LuuTruCsv<br/>đọc và ghi CSV, try-with-resources"]
+    FS[("data/so-chi-tieu.csv<br/>data/ngan-sach.csv<br/>data/bao-cao-YYYY-MM.txt")]
+  end
+
+  CLI -->|"TCP, một dòng lệnh"| SRV
+  SRV --> XL
+  XL -->|"gọi nghiệp vụ"| SCT
+  XL --> NS
+  SCT --> BC
+  NEN --> BC
+  NEN --> SCT
+  SCT -->|"lưu sau mỗi thay đổi"| CSV
+  NS --> CSV
+  BC -->|"ghi báo cáo"| CSV
+  CSV --> FS
+
+  note["Tầng nghiệp vụ không import gói mang và giaodien<br/>nên kiểm thử được độc lập"]
+  NV -.-> note
+
+  classDef gd fill:#dae8fc,stroke:#6c8ebf,color:#000
+  classDef mg fill:#e1d5e7,stroke:#9673a6,color:#000
+  classDef nv fill:#d5e8d4,stroke:#82b366,color:#000
+  classDef lt fill:#ffe6cc,stroke:#d79b00,color:#000
+  class CLI gd
+  class SRV,XL mg
+  class SCT,NS,BC,NEN nv
+  class CSV,FS lt

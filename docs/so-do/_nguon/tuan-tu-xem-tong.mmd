@@ -1,0 +1,29 @@
+sequenceDiagram
+  autonumber
+  actor TV as Thành viên
+  participant CLI as ClientTcp
+  participant SRV as MayChuTcp
+  participant XL as XuLyLenh
+  participant SCT as SoChiTieu
+
+  TV->>CLI: XEM 2026-11 AN_UONG
+  CLI->>SRV: XEM 2026-11 AN_UONG
+  SRV->>XL: xuLyMotDong(dong)
+  XL->>SCT: xem(tuNgay, denNgay, danhMuc, nguoiGhi)
+  SCT-->>XL: danh sách, mới nhất trước
+  XL-->>SRV: nhiều dòng văn bản
+  SRV-->>CLI: từng dòng, kết thúc bằng HET
+  CLI-->>TV: in danh sách
+
+  TV->>CLI: TONG 2026-11
+  CLI->>SRV: TONG 2026-11
+  SRV->>XL: xuLyMotDong(dong)
+  XL->>SCT: tongThang(2026-11)
+  SCT-->>XL: tổng chi của tháng
+  XL->>SCT: tongTheoDanhMuc(2026-11)
+  SCT-->>XL: bảng tổng theo danh mục
+  XL->>SCT: nganSachCua(2026-11)
+  SCT-->>XL: Optional hạn mức (rỗng nếu chưa đặt)
+  XL-->>SRV: văn bản tổng hợp
+  SRV-->>CLI: phản hồi
+  CLI-->>TV: in tổng và cảnh báo

@@ -1,0 +1,124 @@
+classDiagram
+  direction TB
+
+  class LoaiGiaoDich {
+    <<enumeration>>
+    THU
+    CHI
+  }
+
+  class DanhMuc {
+    <<enumeration>>
+    AN_UONG
+    DI_LAI
+    HOC_TAP
+    Y_TE
+    GIA_DINH
+    GIAI_TRI
+    KHAC
+  }
+
+  class KhoanChi {
+    <<record>>
+    +int id
+    +LoaiGiaoDich loai
+    +DanhMuc danhMuc
+    +double soTien
+    +LocalDate ngay
+    +String nguoiGhi
+    +String ghiChu
+  }
+
+  class NganSach {
+    <<record>>
+    +YearMonth thang
+    +double hanMuc
+  }
+
+  class KetQua {
+    <<sealed interface>>
+  }
+
+  class Ok {
+    <<record>>
+    +T giaTri
+  }
+
+  class Loi {
+    <<record>>
+    +String thongDiep
+  }
+
+  class LoiLuuTru {
+    <<exception>>
+    +String thongDiep
+  }
+
+  class SoChiTieu {
+    -Map~Integer,KhoanChi~ cacKhoan
+    -Map~YearMonth,Double~ bangNganSach
+    -int idKeTiep
+    +ghi(loai, danhMuc, soTien, ngay, nguoiGhi, ghiChu) KetQua
+    +sua(id, ...) KetQua
+    +xoa(id) KetQua
+    +timTheoId(id) Optional
+    +xem(tuNgay, denNgay, danhMuc, nguoiGhi) List
+    +theoThang() TreeMap
+    +tongThang(thang) double
+    +tongTheoDanhMuc(thang) Map
+    +tongTheoNguoi(thang) Map
+    +datNganSach(thang, hanMuc) KetQua
+    +nganSachCua(thang) Optional
+    +baThangChiNhieuNhat() List
+    +danhMucTangNhanhNhat() Optional
+  }
+
+  class BaoCao {
+    +dungBaoCaoThang(thang) String
+    +xuatRaTep(thang, duongDan) KetQua
+  }
+
+  class DichVuNen {
+    -ScheduledExecutorService boHen
+    +batDau() void
+    +chayMotLan() void
+    +close() void
+  }
+
+  class LuuTruCsv {
+    +docSoChiTieu(duongDan) List
+    +ghiSoChiTieu(duongDan, cacKhoan) void
+    +docNganSach(duongDan) Map
+    +ghiNganSach(duongDan, bangNganSach) void
+    +ghiVanBan(duongDan, noiDung) void
+  }
+
+  class XuLyLenh {
+    +xuLyMotDong(dong) String
+  }
+
+  class MayChuTcp {
+    -ServerSocket serverSocket
+    -ExecutorService beLuong
+    +khoiDong(cong) void
+    +dung() void
+  }
+
+  class ClientTcp {
+    +main(args) void
+  }
+
+  KetQua <|.. Ok
+  KetQua <|.. Loi
+
+  SoChiTieu --> KhoanChi : chứa
+  SoChiTieu --> NganSach : chứa
+  SoChiTieu ..> KetQua : trả về
+  SoChiTieu ..> LuuTruCsv : lưu sau mỗi thay đổi
+  BaoCao --> SoChiTieu : đọc số liệu
+  DichVuNen --> BaoCao : hẹn giờ chạy
+  MayChuTcp --> XuLyLenh : mỗi client một luồng
+  XuLyLenh --> SoChiTieu : gọi nghiệp vụ
+  ClientTcp ..> MayChuTcp : gửi lệnh qua TCP
+  LuuTruCsv ..> LoiLuuTru : ném khi tệp hỏng
+  LuuTruCsv --> KhoanChi : đọc ghi

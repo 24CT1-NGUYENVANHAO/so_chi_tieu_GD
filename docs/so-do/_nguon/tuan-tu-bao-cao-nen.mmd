@@ -1,0 +1,24 @@
+sequenceDiagram
+  autonumber
+  participant NEN as DichVuNen
+  participant BC as BaoCao
+  participant SCT as SoChiTieu
+  participant CSV as LuuTruCsv
+
+  Note over NEN: scheduleAtFixedRate, chạy 23:55 mỗi ngày
+  NEN->>BC: xuatRaTep(thang, "data/bao-cao-YYYY-MM.txt")
+  activate BC
+  BC->>SCT: tongThang, tongTheoDanhMuc, tongTheoNguoi
+  SCT-->>BC: số liệu của tháng
+  BC->>BC: dựng nội dung bằng StringBuilder
+  BC->>CSV: ghiVanBan(duongDan, noiDung)
+  alt Ghi tệp lỗi
+    CSV-->>BC: LoiLuuTru
+    BC-->>NEN: Loi(loi luu tru)
+    NEN->>NEN: ghi log, không ném ra ngoài
+  else Ghi thành công
+    CSV-->>BC: xong
+    BC-->>NEN: Ok(duongDan)
+  end
+  deactivate BC
+  Note over NEN: close() gọi shutdown() khi máy chủ dừng

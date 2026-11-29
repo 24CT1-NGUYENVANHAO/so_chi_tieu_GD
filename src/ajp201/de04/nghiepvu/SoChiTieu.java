@@ -1,0 +1,121 @@
+package ajp201.de04.nghiepvu;
+
+import ajp201.de04.luutru.LuuTruCsv;
+import ajp201.de04.model.DanhMuc;
+import ajp201.de04.model.KetQua;
+import ajp201.de04.model.KhoanChi;
+import ajp201.de04.model.LoaiGiaoDich;
+import ajp201.de04.model.NganSach;
+
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.TreeMap;
+
+/**
+ * Sổ chi tiêu dùng chung của gia đình: nơi giữ toàn bộ khoản và ngân sách trong bộ nhớ.
+ * Mọi thao tác ghi/sửa/xoá/đọc đều synchronized để nhiều luồng client không giẫm lên nhau,
+ * và mỗi thay đổi đều ghi ngay ra CSV để không mất dữ liệu khi tắt máy.
+ * Phục vụ F01–F09 và F13. Tầng này không import gói mang hay giaodien.
+ */
+public class SoChiTieu {
+
+    private final Map<Integer, KhoanChi> cacKhoan = new LinkedHashMap<>();
+    private final Map<YearMonth, Double> bangNganSach = new HashMap<>();
+    private int idKeTiep = 1;
+
+    private final LuuTruCsv luuTru;
+    private final String duongDanSo;
+    private final String duongDanNganSach;
+
+    public SoChiTieu(LuuTruCsv luuTru, String duongDanSo, String duongDanNganSach) {
+        this.luuTru = luuTru;
+        this.duongDanSo = duongDanSo;
+        this.duongDanNganSach = duongDanNganSach;
+    }
+
+    // ---------- F01–F03: ghi, sửa, xoá ----------
+
+    public synchronized KetQua<Integer> ghi(
+            LoaiGiaoDich loai,
+            DanhMuc danhMuc,
+            double soTien,
+            LocalDate ngay,
+            String nguoiGhi,
+            String ghiChu) {
+        throw new UnsupportedOperationException("F01: chưa cài đặt");
+    }
+
+    public synchronized KetQua<KhoanChi> sua(
+            int id,
+            DanhMuc danhMuc,
+            double soTien,
+            LocalDate ngay,
+            String nguoiGhi,
+            String ghiChu) {
+        throw new UnsupportedOperationException("F02: chưa cài đặt");
+    }
+
+    public synchronized KetQua<KhoanChi> xoa(int id) {
+        throw new UnsupportedOperationException("F03: chưa cài đặt");
+    }
+
+    // ---------- F04: tra cứu ----------
+
+    public synchronized Optional<KhoanChi> timTheoId(int id) {
+        throw new UnsupportedOperationException("F04: chưa cài đặt");
+    }
+
+    /** Lọc theo khoảng ngày, danh mục, người ghi; tham số null nghĩa là "tất cả". */
+    public synchronized List<KhoanChi> xem(
+            LocalDate tuNgay,
+            LocalDate denNgay,
+            DanhMuc danhMuc,
+            String nguoiGhi) {
+        throw new UnsupportedOperationException("F04: chưa cài đặt");
+    }
+
+    // ---------- F06–F08: tổng hợp ----------
+
+    public synchronized TreeMap<YearMonth, List<KhoanChi>> theoThang() {
+        throw new UnsupportedOperationException("F06: chưa cài đặt");
+    }
+
+    public synchronized double tongThang(YearMonth thang) {
+        throw new UnsupportedOperationException("F06: chưa cài đặt");
+    }
+
+    public synchronized Map<DanhMuc, Double> tongTheoDanhMuc(YearMonth thang) {
+        throw new UnsupportedOperationException("F07: chưa cài đặt");
+    }
+
+    public synchronized Map<String, Double> tongTheoNguoi(YearMonth thang) {
+        throw new UnsupportedOperationException("F08: chưa cài đặt");
+    }
+
+    // ---------- F09: ngân sách ----------
+
+    public synchronized KetQua<NganSach> datNganSach(YearMonth thang, double hanMuc) {
+        throw new UnsupportedOperationException("F09: chưa cài đặt");
+    }
+
+    public synchronized Optional<NganSach> nganSachCua(YearMonth thang) {
+        throw new UnsupportedOperationException("F09: chưa cài đặt");
+    }
+
+    // ---------- F13: thống kê mở rộng ----------
+
+    /** Ba tháng chi nhiều nhất, nhiều nhất đứng đầu. */
+    public synchronized List<YearMonth> baThangChiNhieuNhat() {
+        throw new UnsupportedOperationException("F13: chưa cài đặt");
+    }
+
+    /** Danh mục tăng chi nhanh nhất so với tháng liền trước; rỗng nếu không so được. */
+    public synchronized Optional<DanhMuc> danhMucTangNhanhNhat() {
+        throw new UnsupportedOperationException("F13: chưa cài đặt");
+    }
+}

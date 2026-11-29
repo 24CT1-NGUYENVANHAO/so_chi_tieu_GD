@@ -1,0 +1,87 @@
+<mxGraphModel dx="1200" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1160" pageHeight="1060" math="0" shadow="0">
+  <root>
+    <mxCell id="0"/>
+    <mxCell id="1" parent="0"/>
+
+    <mxCell id="bandGD" value="Tầng giao diện — giaodien" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eef4fd;strokeColor=#6c8ebf;dashed=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+      <mxGeometry x="40" y="40" width="1060" height="130" as="geometry"/>
+    </mxCell>
+    <mxCell id="cCLI" value="ClientTcp&#10;người dùng gõ lệnh GHI / XEM / TONG" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+      <mxGeometry x="400" y="85" width="340" height="60" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="bandMANG" value="Tầng mạng — mang" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3eefa;strokeColor=#9673a6;dashed=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+      <mxGeometry x="40" y="210" width="1060" height="200" as="geometry"/>
+    </mxCell>
+    <mxCell id="cSRV" value="MayChuTcp&#10;ServerSocket + ExecutorService&#10;mỗi client một luồng" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+      <mxGeometry x="390" y="250" width="360" height="70" as="geometry"/>
+    </mxCell>
+    <mxCell id="cXL" value="XuLyLenh&#10;tách lệnh, đổi tham số, định dạng câu trả lời" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+      <mxGeometry x="390" y="340" width="360" height="60" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="bandNV" value="Tầng nghiệp vụ — nghiepvu" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eef8ec;strokeColor=#82b366;dashed=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+      <mxGeometry x="40" y="460" width="1060" height="250" as="geometry"/>
+    </mxCell>
+    <mxCell id="cSCT" value="SoChiTieu&#10;ghi, sửa, xoá, xem&#10;tổng hợp — synchronized" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+      <mxGeometry x="80" y="500" width="320" height="80" as="geometry"/>
+    </mxCell>
+    <mxCell id="cNS" value="NganSach&#10;hạn mức theo tháng" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+      <mxGeometry x="450" y="500" width="260" height="60" as="geometry"/>
+    </mxCell>
+    <mxCell id="cBC" value="BaoCao&#10;dựng báo cáo tháng" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+      <mxGeometry x="760" y="500" width="260" height="60" as="geometry"/>
+    </mxCell>
+    <mxCell id="cNEN" value="DichVuNen&#10;ScheduledExecutorService&#10;chạy cuối ngày" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+      <mxGeometry x="750" y="610" width="280" height="60" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="bandLT" value="Tầng lưu trữ — luutru" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff6ec;strokeColor=#d79b00;dashed=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+      <mxGeometry x="40" y="750" width="1060" height="190" as="geometry"/>
+    </mxCell>
+    <mxCell id="cCSV" value="LuuTruCsv&#10;đọc và ghi CSV&#10;try-with-resources cho mọi luồng tệp" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+      <mxGeometry x="280" y="790" width="360" height="70" as="geometry"/>
+    </mxCell>
+    <mxCell id="cFS" value="data/so-chi-tieu.csv&#10;data/ngan-sach.csv&#10;data/bao-cao-YYYY-MM.txt" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+      <mxGeometry x="740" y="780" width="300" height="100" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="noteNV" value="Tầng nghiệp vụ không import gói mang và giaodien, nên kiểm thử được độc lập (TC3 mức 3)." style="text;html=1;align=left;verticalAlign=middle;fontSize=12;fontColor=#555555;" vertex="1" parent="1">
+      <mxGeometry x="40" y="965" width="1060" height="40" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="e1" value="TCP, một dòng lệnh" style="edgeStyle=none;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cCLI" target="cSRV">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="e2" value="đọc lệnh" style="edgeStyle=none;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cSRV" target="cXL">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="e3" value="gọi nghiệp vụ" style="edgeStyle=none;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cXL" target="cSCT">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="e4" value="đặt và đọc ngân sách" style="edgeStyle=none;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cXL" target="cNS">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="e5" value="kiểm tra vượt" style="edgeStyle=none;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cSCT" target="cNS">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="e6" value="" style="edgeStyle=none;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=11;" edge="1" parent="1" source="cNS" target="cBC">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="e7" value="chạy theo giờ hẹn" style="edgeStyle=none;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cNEN" target="cBC">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="e8" value="lưu sau mỗi thay đổi" style="edgeStyle=none;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cSCT" target="cCSV">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="e9" value="lưu hạn mức" style="edgeStyle=none;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cNS" target="cCSV">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="e10" value="ghi báo cáo" style="edgeStyle=none;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cBC" target="cCSV">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="e11" value="" style="edgeStyle=none;html=1;endArrow=block;endFill=1;strokeColor=#666666;" edge="1" parent="1" source="cCSV" target="cFS">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+  </root>
+</mxGraphModel>

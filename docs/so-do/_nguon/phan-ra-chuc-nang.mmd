@@ -1,0 +1,35 @@
+flowchart LR
+  R["Sổ chi tiêu dùng chung<br/>của một gia đình<br/>Đề 04 — 13 chức năng"]
+
+  R --> G1["Nhóm lõi<br/>ghi, sửa, xoá, xem"]
+  R --> G2["Nhóm lưu trữ"]
+  R --> G3["Nhóm thống kê<br/>và báo cáo"]
+  R --> G4["Nhóm mạng<br/>và đồng thời"]
+  R --> G5["Nhóm mở rộng"]
+
+  G1 --> F01["F01 Ghi một khoản thu/chi"]
+  G1 --> F02["F02 Sửa khoản theo id"]
+  G1 --> F03["F03 Xoá khoản theo id"]
+  G1 --> F04["F04 Xem và tra cứu khoản"]
+
+  G2 --> F05["F05 Lưu, đọc sổ bằng CSV"]
+
+  G3 --> F06["F06 Tổng chi theo tháng"]
+  G3 --> F07["F07 Tổng chi theo danh mục"]
+  G3 --> F08["F08 Tổng chi theo người ghi"]
+  G3 --> F09["F09 Ngân sách tháng, cảnh báo vượt"]
+  G3 --> F10["F10 Xuất báo cáo tháng ra tệp"]
+
+  G4 --> F11["F11 Máy chủ TCP đa luồng<br/>lệnh GHI, XEM, TONG"]
+  G4 --> F12["F12 Luồng nền báo cáo cuối ngày"]
+
+  G5 --> F13["F13 Ba tháng chi nhiều nhất<br/>và danh mục tăng nhanh nhất"]
+
+  classDef loi fill:#dae8fc,stroke:#6c8ebf,color:#000
+  classDef phai fill:#d5e8d4,stroke:#82b366,color:#000
+  classDef mr fill:#ffe6cc,stroke:#d79b00,color:#000
+  classDef nhom fill:#f5f5f5,stroke:#666666,color:#000
+  class F01,F02,F03,F04 loi
+  class F05,F06,F07,F08,F09,F10,F11,F12 phai
+  class F13 mr
+  class G1,G2,G3,G4,G5 nhom

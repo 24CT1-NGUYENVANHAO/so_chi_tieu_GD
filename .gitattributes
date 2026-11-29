@@ -1,0 +1,7 @@
+# Chuẩn hoá kiểu xuống dòng để tránh nhiễu CRLF/LF giữa các máy thành viên.
+* text=auto eol=lf
+
+*.png binary
+*.pdf binary
+*.jar binary
+*.bat text eol=crlf

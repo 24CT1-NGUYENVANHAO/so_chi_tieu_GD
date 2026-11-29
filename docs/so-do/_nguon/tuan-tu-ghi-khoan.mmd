@@ -1,0 +1,28 @@
+sequenceDiagram
+  autonumber
+  actor TV as Thành viên
+  participant CLI as ClientTcp
+  participant SRV as MayChuTcp
+  participant XL as XuLyLenh
+  participant SCT as SoChiTieu
+  participant CSV as LuuTruCsv
+
+  TV->>CLI: GHI CHI AN_UONG 120000 2026-11-28 Hào đi chợ
+  CLI->>SRV: mở socket, gửi một dòng lệnh
+  SRV->>XL: xuLyMotDong(dong)
+  XL->>SCT: ghi(loai, danhMuc, soTien, ngay, nguoiGhi, ghiChu)
+  activate SCT
+  Note over SCT: synchronized: hai người ghi cùng lúc<br/>thì chỉ một luồng vào một thời điểm
+  alt Dữ liệu hợp lệ
+    SCT->>SCT: cấp id mới, thêm vào cacKhoan
+    SCT->>CSV: ghiSoChiTieu(duongDan, cacKhoan)
+    CSV-->>SCT: ghi xong
+    SCT-->>XL: Ok(id)
+    XL-->>SRV: OK 15
+  else Dữ liệu sai
+    SCT-->>XL: Loi(so tien phai lon hon 0)
+    XL-->>SRV: LOI so tien phai lon hon 0
+  end
+  deactivate SCT
+  SRV-->>CLI: phản hồi
+  CLI-->>TV: in kết quả ra màn hình
