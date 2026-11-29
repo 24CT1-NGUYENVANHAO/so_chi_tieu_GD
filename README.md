@@ -4,8 +4,8 @@ Bài tập lớn môn AJP201. Ứng dụng cho phép các thành viên trong gia
 các khoản thu/chi qua mạng TCP; số liệu được tổng hợp theo tháng, theo danh mục, theo người ghi;
 ngân sách tháng được cảnh báo khi chi vượt; cuối mỗi ngày luồng nền tự xuất báo cáo ra tệp.
 
-**Trạng thái:** bộ khung (Bước 2). Các lớp đã có trường và chữ ký hàm, thân hàm còn ném
-`UnsupportedOperationException`. Logic được cài dần ở Bước 5 theo thứ tự F01 → F13.
+**Trạng thái:** bộ khung (Bước 2) + JUnit đã chạy được (Bước 4). Các lớp đã có trường và chữ ký hàm,
+thân hàm còn ném `UnsupportedOperationException`. Logic được cài dần ở Bước 5 theo thứ tự F01 → F13.
 
 - Danh sách chức năng: `docs/danh-sach-chuc-nang.md`
 - Sơ đồ: `docs/so-do/`
@@ -13,7 +13,9 @@ ngân sách tháng được cảnh báo khi chi vượt; cuối mỗi ngày lu�
 ## Yêu cầu môi trường
 
 - JDK 17 trở lên (đang dùng JDK 21 Temurin). Kiểm tra: `javac -version`
-- Không cần Maven/Gradle. Không thư viện ngoài, chỉ JUnit 5 cho phần kiểm thử.
+- Không cần Maven/Gradle. Không thư viện ngoài; chỉ JUnit Jupiter cho phần kiểm thử,
+  dùng tệp `lib/junit-platform-console-standalone-6.1.3.jar` (đã có sẵn trong `lib/`).
+  Bản 6.x giữ nguyên gói `org.junit.jupiter.api` của JUnit 5 nên mã kiểm thử không đổi.
 - Chạy lệnh dưới đây tại thư mục gốc dự án.
 
 ## Cây thư mục
@@ -26,8 +28,8 @@ sổ_chi_tiêu/
 │   ├── luutru/      LuuTruCsv (F05, F10) · LoiLuuTru (ngoại lệ tự định nghĩa)
 │   ├── mang/        MayChuTcp, XuLyLenh (F11)
 │   └── giaodien/    ClientTcp (F11)
-├── test/ajp201/de04/   kiểm thử JUnit 5 (điền ở Bước 4–5)
-├── lib/                junit-platform-console-standalone.jar (thêm ở Bước 4)
+├── test/ajp201/de04/   kiểm thử JUnit Jupiter (điền dần ở Bước 5)
+├── lib/                junit-platform-console-standalone-6.1.3.jar
 ├── bin/                đầu ra .class, không commit
 ├── data/               so-chi-tieu.csv, ngan-sach.csv, bao-cao-YYYY-MM.txt
 ├── docs/               danh-sach-chuc-nang.md, so-do/
@@ -105,5 +107,32 @@ Các tệp dữ liệu không được commit (xem `.gitignore`).
 
 ## Kiểm thử
 
-Chưa có. Ở Bước 4–6 sẽ thêm `lib/junit-platform-console-standalone.jar` và `kiemthu.bat`;
-kết quả ghi ra `docs/ket-qua-kiem-thu.txt`, dòng cuối là `ĐẠT` hoặc `HỎNG`.
+Biên dịch cả `src/` và `test/` (cần `-cp` trỏ tới tệp jar JUnit):
+
+```bash
+javac -encoding UTF-8 -cp "lib/junit-platform-console-standalone-6.1.3.jar" -d bin $(find src test -name "*.java")
+```
+
+Chạy toàn bộ kiểm thử:
+
+```bash
+java -jar lib/junit-platform-console-standalone-6.1.3.jar execute -cp bin --scan-class-path
+```
+
+Chạy một lớp cụ thể:
+
+```bash
+java -jar lib/junit-platform-console-standalone-6.1.3.jar execute -cp bin --select-class ajp201.de04.model.KhoanChiTest
+```
+
+Windows cmd:
+
+```bat
+dir /s /b src\*.java test\*.java > sources.txt
+javac -encoding UTF-8 -cp "lib\junit-platform-console-standalone-6.1.3.jar" -d bin @sources.txt
+java -jar lib\junit-platform-console-standalone-6.1.3.jar execute -cp bin --scan-class-path
+```
+
+Kết quả hiện tại: 3/3 test đạt (`test/ajp201/de04/model/KhoanChiTest.java`).
+Ở Bước 6 sẽ thêm `kiemthu.bat` chạy một lệnh, ghi kết quả ra `docs/ket-qua-kiem-thu.txt`,
+dòng cuối là `ĐẠT` hoặc `HỎNG`.
