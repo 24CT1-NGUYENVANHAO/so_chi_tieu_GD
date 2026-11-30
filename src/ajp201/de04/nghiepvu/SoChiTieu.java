@@ -10,6 +10,7 @@ import ajp201.de04.model.NganSach;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -126,7 +127,7 @@ public class SoChiTieu {
     // ---------- F04: tra cứu ----------
 
     public synchronized Optional<KhoanChi> timTheoId(int id) {
-        throw new UnsupportedOperationException("F04: chưa cài đặt");
+        return Optional.ofNullable(cacKhoan.get(id));
     }
 
     /** Lọc theo khoảng ngày, danh mục, người ghi; tham số null nghĩa là "tất cả". */
@@ -135,7 +136,23 @@ public class SoChiTieu {
             LocalDate denNgay,
             DanhMuc danhMuc,
             String nguoiGhi) {
-        throw new UnsupportedOperationException("F04: chưa cài đặt");
+        if (tuNgay != null && denNgay != null && tuNgay.isAfter(denNgay)) {
+            return List.of();
+        }
+        // Người ghi rỗng hoặc toàn khoảng trắng cũng là "tất cả", để client không phải tự chuẩn hoá.
+        String nguoiLoc = nguoiGhi == null ? "" : nguoiGhi.trim();
+        Comparator<KhoanChi> moiNhatTruoc = Comparator
+                .comparing(KhoanChi::ngay)
+                .thenComparingInt(KhoanChi::id)
+                .reversed();
+
+        return cacKhoan.values().stream()
+                .filter(k -> tuNgay == null || !k.ngay().isBefore(tuNgay))
+                .filter(k -> denNgay == null || !k.ngay().isAfter(denNgay))
+                .filter(k -> danhMuc == null || k.danhMuc() == danhMuc)
+                .filter(k -> nguoiLoc.isEmpty() || k.nguoiGhi().equals(nguoiLoc))
+                .sorted(moiNhatTruoc)
+                .toList();
     }
 
     // ---------- F06–F08: tổng hợp ----------
