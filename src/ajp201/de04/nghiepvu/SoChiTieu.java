@@ -214,8 +214,20 @@ public class SoChiTieu {
                 .collect(Collectors.summingDouble(KhoanChi::soTien));
     }
 
+    /**
+     * Tổng chi theo từng danh mục trong tháng; danh mục không có khoản chi nào
+     * thì không xuất hiện. Tháng null hoặc tháng rỗng trả bản đồ rỗng.
+     */
     public synchronized Map<DanhMuc, Double> tongTheoDanhMuc(YearMonth thang) {
-        throw new UnsupportedOperationException("F07: chưa cài đặt");
+        if (thang == null) {
+            return Map.of();
+        }
+        return cacKhoan.values().stream()
+                .filter(khoan -> khoan.loai() == LoaiGiaoDich.CHI)
+                .filter(khoan -> YearMonth.from(khoan.ngay()).equals(thang))
+                .collect(Collectors.groupingBy(
+                        KhoanChi::danhMuc,
+                        Collectors.summingDouble(KhoanChi::soTien)));
     }
 
     public synchronized Map<String, Double> tongTheoNguoi(YearMonth thang) {
