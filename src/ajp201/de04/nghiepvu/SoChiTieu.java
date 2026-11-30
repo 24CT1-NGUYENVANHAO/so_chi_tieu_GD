@@ -105,7 +105,22 @@ public class SoChiTieu {
     }
 
     public synchronized KetQua<KhoanChi> xoa(int id) {
-        throw new UnsupportedOperationException("F03: chưa cài đặt");
+        List<KhoanChi> truocKhiXoa = List.copyOf(cacKhoan.values());
+        KhoanChi cu = cacKhoan.remove(id);
+        if (cu == null) {
+            return new KetQua.Loi<>("không tìm thấy khoản có id " + id);
+        }
+        try {
+            luuTru.ghiSoChiTieu(duongDanSo, List.copyOf(cacKhoan.values()));
+        } catch (LoiLuuTru e) {
+            // Dựng lại sổ theo đúng thứ tự cũ: put lại một khoá đã xoá sẽ đẩy nó xuống cuối.
+            cacKhoan.clear();
+            for (KhoanChi khoan : truocKhiXoa) {
+                cacKhoan.put(khoan.id(), khoan);
+            }
+            return new KetQua.Loi<>("không lưu được sổ: " + e.getMessage());
+        }
+        return new KetQua.Ok<>(cu);
     }
 
     // ---------- F04: tra cứu ----------
