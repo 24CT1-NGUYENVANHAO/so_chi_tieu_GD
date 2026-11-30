@@ -51,20 +51,9 @@ public class SoChiTieu {
         if (loai == null) {
             return new KetQua.Loi<>("loại giao dịch không được để trống");
         }
-        if (danhMuc == null) {
-            return new KetQua.Loi<>("danh mục không được để trống");
-        }
-        if (!Double.isFinite(soTien) || soTien <= 0) {
-            return new KetQua.Loi<>("số tiền phải là số hữu hạn lớn hơn 0");
-        }
-        if (ngay == null) {
-            return new KetQua.Loi<>("ngày không được để trống");
-        }
-        if (ngay.isAfter(LocalDate.now())) {
-            return new KetQua.Loi<>("ngày không được ở tương lai");
-        }
-        if (nguoiGhi == null || nguoiGhi.isBlank()) {
-            return new KetQua.Loi<>("người ghi không được để trống");
+        String loi = loiDuLieu(danhMuc, soTien, ngay, nguoiGhi);
+        if (loi != null) {
+            return new KetQua.Loi<>(loi);
         }
 
         int id = idKeTiep;
@@ -92,7 +81,27 @@ public class SoChiTieu {
             LocalDate ngay,
             String nguoiGhi,
             String ghiChu) {
-        throw new UnsupportedOperationException("F02: chưa cài đặt");
+        KhoanChi cu = cacKhoan.get(id);
+        if (cu == null) {
+            return new KetQua.Loi<>("không tìm thấy khoản có id " + id);
+        }
+        String loi = loiDuLieu(danhMuc, soTien, ngay, nguoiGhi);
+        if (loi != null) {
+            return new KetQua.Loi<>(loi);
+        }
+
+        KhoanChi moi = new KhoanChi(
+                id, cu.loai(), danhMuc, soTien, ngay,
+                nguoiGhi.trim(),
+                ghiChu == null ? "" : ghiChu.trim());
+        cacKhoan.put(id, moi);
+        try {
+            luuTru.ghiSoChiTieu(duongDanSo, List.copyOf(cacKhoan.values()));
+        } catch (LoiLuuTru e) {
+            cacKhoan.put(id, cu);
+            return new KetQua.Loi<>("không lưu được sổ: " + e.getMessage());
+        }
+        return new KetQua.Ok<>(moi);
     }
 
     public synchronized KetQua<KhoanChi> xoa(int id) {
@@ -152,5 +161,27 @@ public class SoChiTieu {
     /** Danh mục tăng chi nhanh nhất so với tháng liền trước; rỗng nếu không so được. */
     public synchronized Optional<DanhMuc> danhMucTangNhanhNhat() {
         throw new UnsupportedOperationException("F13: chưa cài đặt");
+    }
+
+    // ---------- kiểm tra dữ liệu dùng chung cho ghi/sửa ----------
+
+    /** Trả về thông điệp lỗi đầu tiên gặp phải, hoặc null nếu dữ liệu hợp lệ. */
+    private static String loiDuLieu(DanhMuc danhMuc, double soTien, LocalDate ngay, String nguoiGhi) {
+        if (danhMuc == null) {
+            return "danh mục không được để trống";
+        }
+        if (!Double.isFinite(soTien) || soTien <= 0) {
+            return "số tiền phải là số hữu hạn lớn hơn 0";
+        }
+        if (ngay == null) {
+            return "ngày không được để trống";
+        }
+        if (ngay.isAfter(LocalDate.now())) {
+            return "ngày không được ở tương lai";
+        }
+        if (nguoiGhi == null || nguoiGhi.isBlank()) {
+            return "người ghi không được để trống";
+        }
+        return null;
     }
 }

@@ -195,23 +195,4 @@ class SoChiTieuTest {
         String thongDiep = ((KetQua.Loi<Integer>) ketQua).thongDiep();
         assertTrue(thongDiep != null && !thongDiep.isBlank(), "thông điệp lỗi không được rỗng");
     }
-
-    /** Bản giả ghi nhận lời gọi lưu tệp, để F01 kiểm chứng được mà chưa cần F05. */
-    static final class LuuTruGia extends LuuTruCsv {
-
-        List<KhoanChi> lanGhiCuoi = List.of();
-        String duongDanGhiCuoi;
-        int soLanGhi;
-        boolean loiKhiGhi;
-
-        @Override
-        public void ghiSoChiTieu(String duongDan, List<KhoanChi> cacKhoan) throws LoiLuuTru {
-            soLanGhi++;
-            if (loiKhiGhi) {
-                throw new LoiLuuTru("đĩa đầy");
-            }
-            duongDanGhiCuoi = duongDan;
-            lanGhiCuoi = List.copyOf(cacKhoan);
-        }
-    }
 }
