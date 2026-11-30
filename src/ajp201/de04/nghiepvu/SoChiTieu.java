@@ -155,6 +155,34 @@ public class SoChiTieu {
                 .toList();
     }
 
+    // ---------- F05: nạp lại từ tệp ----------
+
+    /** Đọc sổ và ngân sách từ tệp vào bộ nhớ; tệp lỗi thì giữ nguyên sổ đang có. */
+    public synchronized KetQua<Integer> nap() {
+        List<KhoanChi> khoanDoc;
+        Map<YearMonth, Double> nganSachDoc;
+        try {
+            khoanDoc = luuTru.docSoChiTieu(duongDanSo);
+            nganSachDoc = luuTru.docNganSach(duongDanNganSach);
+        } catch (LoiLuuTru e) {
+            // Đọc hỏng thì không đụng vào bộ nhớ, sổ đang dùng vẫn nguyên vẹn.
+            return new KetQua.Loi<>("không đọc được dữ liệu: " + e.getMessage());
+        }
+
+        cacKhoan.clear();
+        for (KhoanChi khoan : khoanDoc) {
+            cacKhoan.put(khoan.id(), khoan);
+        }
+        bangNganSach.clear();
+        bangNganSach.putAll(nganSachDoc);
+
+        idKeTiep = 1;
+        for (int id : cacKhoan.keySet()) {
+            idKeTiep = Math.max(idKeTiep, id + 1);
+        }
+        return new KetQua.Ok<>(cacKhoan.size());
+    }
+
     // ---------- F06–F08: tổng hợp ----------
 
     public synchronized TreeMap<YearMonth, List<KhoanChi>> theoThang() {
