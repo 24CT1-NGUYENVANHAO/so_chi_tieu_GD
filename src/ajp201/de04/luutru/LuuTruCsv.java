@@ -4,12 +4,14 @@ import ajp201.de04.model.DanhMuc;
 import ajp201.de04.model.KhoanChi;
 import ajp201.de04.model.LoaiGiaoDich;
 
+import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
@@ -91,8 +93,25 @@ public class LuuTruCsv {
         ghiAnToan(duongDan, noiDung.toString());
     }
 
+    /**
+     * Ghi đè toàn bộ nội dung văn bản vào tệp, tự tạo thư mục cha còn thiếu.
+     * Dùng try-with-resources để tệp luôn được đóng dù ghi lỗi giữa chừng.
+     */
     public void ghiVanBan(String duongDan, String noiDung) throws LoiLuuTru {
-        throw new UnsupportedOperationException("F10: chưa cài đặt");
+        Path dich = Path.of(duongDan).toAbsolutePath();
+        try {
+            Path thuMucCha = dich.getParent();
+            if (thuMucCha != null) {
+                Files.createDirectories(thuMucCha);
+            }
+            try (BufferedWriter ra = Files.newBufferedWriter(dich, StandardCharsets.UTF_8,
+                    StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING,
+                    StandardOpenOption.WRITE)) {
+                ra.write(noiDung);
+            }
+        } catch (IOException e) {
+            throw new LoiLuuTru("không ghi được tệp " + dich + ": " + e.getMessage());
+        }
     }
 
     // ---------- phần dùng chung ----------

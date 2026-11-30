@@ -8,6 +8,8 @@ import ajp201.de04.model.KhoanChi;
 import ajp201.de04.model.LoaiGiaoDich;
 import ajp201.de04.model.NganSach;
 
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
@@ -15,6 +17,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
@@ -292,6 +295,101 @@ public class SoChiTieu {
         }
         Double hanMuc = bangNganSach.get(thang);
         return hanMuc != null && tongThang(thang) > hanMuc;
+    }
+
+    // ---------- F10: báo cáo tháng ----------
+
+    /**
+     * Soạn báo cáo tháng dạng văn bản: tổng chi, ngân sách và trạng thái,
+     * chi theo danh mục, chi theo người ghi (hai bảng xếp giảm dần theo số tiền).
+     */
+    public synchronized KetQua<String> taoBaoCao(YearMonth thang) {
+        if (thang == null) {
+            return new KetQua.Loi<>("tháng không được để trống");
+        }
+        double tongChi = tongThang(thang);
+        StringBuilder baoCao = new StringBuilder();
+        baoCao.append("BÁO CÁO CHI TIÊU THÁNG ")
+                .append(String.format(Locale.ROOT, "%02d/%d", thang.getMonthValue(), thang.getYear()))
+                .append('\n')
+                .append("--------------------------------\n")
+                .append("Tổng chi: ").append(dinhDangTien(tongChi)).append(" đồng\n");
+
+        Optional<NganSach> nganSach = nganSachCua(thang);
+        if (nganSach.isPresent()) {
+            double hanMuc = nganSach.get().hanMuc();
+            baoCao.append("Ngân sách: ").append(dinhDangTien(hanMuc)).append(" đồng\n")
+                    .append("Trạng thái: ").append(trangThaiNganSach(tongChi, hanMuc)).append('\n');
+        } else {
+            baoCao.append("Ngân sách: chưa đặt\n")
+                    .append("Trạng thái: chưa đặt ngân sách\n");
+        }
+
+        baoCao.append("\nChi theo danh mục:\n");
+        List<Map.Entry<DanhMuc, Double>> theoDanhMuc = tongTheoDanhMuc(thang).entrySet().stream()
+                .sorted(Map.Entry.<DanhMuc, Double>comparingByValue().reversed()
+                        .thenComparing(muc -> muc.getKey().name()))
+                .toList();
+        if (theoDanhMuc.isEmpty()) {
+            baoCao.append("- Chưa có khoản chi nào\n");
+        } else {
+            for (Map.Entry<DanhMuc, Double> muc : theoDanhMuc) {
+                baoCao.append("- ").append(muc.getKey().nhan()).append(": ")
+                        .append(dinhDangTien(muc.getValue())).append(" đồng\n");
+            }
+        }
+
+        baoCao.append("\nChi theo người ghi:\n");
+        List<Map.Entry<String, Double>> theoNguoi = tongTheoNguoi(thang).entrySet().stream()
+                .sorted(Map.Entry.<String, Double>comparingByValue().reversed()
+                        .thenComparing(muc -> muc.getKey()))
+                .toList();
+        if (theoNguoi.isEmpty()) {
+            baoCao.append("- Chưa có khoản chi nào\n");
+        } else {
+            for (Map.Entry<String, Double> muc : theoNguoi) {
+                baoCao.append("- ").append(muc.getKey()).append(": ")
+                        .append(dinhDangTien(muc.getValue())).append(" đồng\n");
+            }
+        }
+        return new KetQua.Ok<>(baoCao.toString());
+    }
+
+    /** Xuất báo cáo tháng ra tệp văn bản; trả về chính nội dung đã ghi. */
+    public synchronized KetQua<String> xuatBaoCao(YearMonth thang, String duongDan) {
+        if (duongDan == null || duongDan.isBlank()) {
+            return new KetQua.Loi<>("đường dẫn tệp không được để trống");
+        }
+        KetQua<String> ketQua = taoBaoCao(thang);
+        if (ketQua instanceof KetQua.Loi<String> loi) {
+            return new KetQua.Loi<>(loi.thongDiep());
+        }
+        String noiDung = ((KetQua.Ok<String>) ketQua).giaTri();
+        try {
+            luuTru.ghiVanBan(duongDan, noiDung);
+        } catch (LoiLuuTru e) {
+            return new KetQua.Loi<>(e.getMessage());
+        }
+        return new KetQua.Ok<>(noiDung);
+    }
+
+    private static String trangThaiNganSach(double tongChi, double hanMuc) {
+        double chenhLech = hanMuc - tongChi;
+        if (chenhLech < -1e-9) {
+            return "vượt " + dinhDangTien(-chenhLech) + " đồng";
+        }
+        if (chenhLech <= 1e-9) {
+            return "vừa đủ ngân sách";
+        }
+        return "còn " + dinhDangTien(chenhLech) + " đồng";
+    }
+
+    /** Định dạng tiền kiểu Việt Nam: nhóm bằng dấu chấm, thập phân bằng dấu phẩy. */
+    private static String dinhDangTien(double soTien) {
+        DecimalFormatSymbols ky = new DecimalFormatSymbols(Locale.ROOT);
+        ky.setGroupingSeparator('.');
+        ky.setDecimalSeparator(',');
+        return new DecimalFormat("#,##0.##", ky).format(soTien);
     }
 
     // ---------- F13: thống kê mở rộng ----------
