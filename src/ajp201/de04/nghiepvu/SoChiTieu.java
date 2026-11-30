@@ -10,6 +10,7 @@ import ajp201.de04.model.NganSach;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -17,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
+import java.util.stream.Collectors;
 
 /**
  * Sổ chi tiêu dùng chung của gia đình: nơi giữ toàn bộ khoản và ngân sách trong bộ nhớ.
@@ -185,12 +187,31 @@ public class SoChiTieu {
 
     // ---------- F06–F08: tổng hợp ----------
 
+    /**
+     * Gom mọi khoản theo tháng, khoá tăng dần. Tháng đã đặt ngân sách mà chưa chi gì
+     * vẫn có mặt với danh sách rỗng để báo cáo không bỏ sót tháng.
+     */
     public synchronized TreeMap<YearMonth, List<KhoanChi>> theoThang() {
-        throw new UnsupportedOperationException("F06: chưa cài đặt");
+        TreeMap<YearMonth, List<KhoanChi>> banDo = new TreeMap<>();
+        for (YearMonth thang : bangNganSach.keySet()) {
+            banDo.put(thang, new ArrayList<>());
+        }
+        for (KhoanChi khoan : cacKhoan.values()) {
+            banDo.computeIfAbsent(YearMonth.from(khoan.ngay()), thang -> new ArrayList<>()).add(khoan);
+        }
+        banDo.replaceAll((thang, cacKhoanTrongThang) -> List.copyOf(cacKhoanTrongThang));
+        return banDo;
     }
 
+    /** Tổng tiền chi trong tháng; tháng rỗng hoặc null thì bằng 0. */
     public synchronized double tongThang(YearMonth thang) {
-        throw new UnsupportedOperationException("F06: chưa cài đặt");
+        if (thang == null) {
+            return 0.0;
+        }
+        return cacKhoan.values().stream()
+                .filter(khoan -> khoan.loai() == LoaiGiaoDich.CHI)
+                .filter(khoan -> YearMonth.from(khoan.ngay()).equals(thang))
+                .collect(Collectors.summingDouble(KhoanChi::soTien));
     }
 
     public synchronized Map<DanhMuc, Double> tongTheoDanhMuc(YearMonth thang) {
