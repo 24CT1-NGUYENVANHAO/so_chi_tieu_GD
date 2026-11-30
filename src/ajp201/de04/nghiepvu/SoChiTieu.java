@@ -230,8 +230,20 @@ public class SoChiTieu {
                         Collectors.summingDouble(KhoanChi::soTien)));
     }
 
+    /**
+     * Tổng chi theo từng người ghi trong tháng. Tên được cắt khoảng trắng thừa
+     * nhưng vẫn phân biệt hoa/thường; người chỉ có khoản thu thì không xuất hiện.
+     */
     public synchronized Map<String, Double> tongTheoNguoi(YearMonth thang) {
-        throw new UnsupportedOperationException("F08: chưa cài đặt");
+        if (thang == null) {
+            return Map.of();
+        }
+        return Map.copyOf(cacKhoan.values().stream()
+                .filter(khoan -> khoan.loai() == LoaiGiaoDich.CHI)
+                .filter(khoan -> YearMonth.from(khoan.ngay()).equals(thang))
+                .collect(Collectors.groupingBy(
+                        khoan -> khoan.nguoiGhi().trim(),
+                        Collectors.summingDouble(KhoanChi::soTien))));
     }
 
     // ---------- F09: ngân sách ----------
