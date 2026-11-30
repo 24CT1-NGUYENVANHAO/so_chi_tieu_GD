@@ -1,0 +1,259 @@
+package ajp201.de04.mang;
+
+import ajp201.de04.luutru.LuuTruCsv;
+import ajp201.de04.model.KhoanChi;
+import ajp201.de04.model.LoaiGiaoDich;
+import ajp201.de04.nghiepvu.SoChiTieu;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * Test cho F11 — tầng phân tích lệnh GHI / XEM / TONG của máy chủ TCP.
+ * Chỉ kiểm tra chuỗi vào/ra, chưa cần mở cổng mạng nên chạy rất nhanh.
+ */
+class XuLyLenhTest {
+
+    @TempDir
+    Path thuMuc;
+
+    private SoChiTieu so;
+    private XuLyLenh xuLy;
+
+    @BeforeEach
+    void chuanBi() {
+        so = new SoChiTieu(
+                new LuuTruCsv(),
+                thuMuc.resolve("so.csv").toString(),
+                thuMuc.resolve("ngan-sach.csv").toString());
+        xuLy = new XuLyLenh(so);
+    }
+
+    // ---------- GHI ----------
+
+    @Test
+    @DisplayName("GHI hợp lệ trả về mã khoản và lưu đúng dữ liệu, ghi chú gộp các từ còn lại")
+    void ghiHopLe() {
+        String phanHoi = xuLy.xuLyMotDong("GHI CHI AN_UONG 1000000 2026-11-02 Me an sang");
+
+        List<KhoanChi> cacKhoan = so.xem(null, null, null, null);
+        assertAll(
+                () -> assertEquals("Đã ghi khoản #1", phanHoi),
+                () -> assertEquals(1, cacKhoan.size()),
+                () -> assertEquals(LoaiGiaoDich.CHI, cacKhoan.get(0).loai()),
+                () -> assertEquals(1_000_000, cacKhoan.get(0).soTien()),
+                () -> assertEquals(LocalDate.parse("2026-11-02"), cacKhoan.get(0).ngay()),
+                () -> assertEquals("Me", cacKhoan.get(0).nguoiGhi()),
+                () -> assertEquals("an sang", cacKhoan.get(0).ghiChu()));
+    }
+
+    @Test
+    @DisplayName("Lệnh không phân biệt chữ hoa chữ thường")
+    void ghiKhongPhanBietHoaThuong() {
+        String phanHoi = xuLy.xuLyMotDong("ghi chi an_uong 500000 2026-11-02 An");
+
+        assertAll(
+                () -> assertEquals("Đã ghi khoản #1", phanHoi),
+                () -> assertEquals(1, so.xem(null, null, null, null).size()));
+    }
+
+    @Test
+    @DisplayName("GHI thiếu trường bị từ chối và không ghi gì vào sổ")
+    void ghiThieuTruong() {
+        String phanHoi = xuLy.xuLyMotDong("GHI CHI AN_UONG");
+
+        assertAll(
+                () -> assertTrue(phanHoi.startsWith("LỖI:"), phanHoi),
+                () -> assertTrue(phanHoi.contains("thiếu"), phanHoi),
+                () -> assertTrue(so.xem(null, null, null, null).isEmpty()));
+    }
+
+    @Test
+    @DisplayName("GHI thiếu người ghi bị từ chối")
+    void ghiThieuNguoiGhi() {
+        String phanHoi = xuLy.xuLyMotDong("GHI CHI AN_UONG 1000 2026-11-02");
+
+        assertAll(
+                () -> assertTrue(phanHoi.startsWith("LỖI:"), phanHoi),
+                () -> assertTrue(phanHoi.contains("thiếu"), phanHoi));
+    }
+
+    @Test
+    @DisplayName("Số tiền không phải số bị từ chối kèm thông điệp rõ ràng")
+    void ghiSoTienKhongPhaiSo() {
+        String phanHoi = xuLy.xuLyMotDong("GHI CHI AN_UONG mot-tram 2026-11-02 An");
+
+        assertAll(
+                () -> assertTrue(phanHoi.startsWith("LỖI:"), phanHoi),
+                () -> assertTrue(phanHoi.contains("số tiền"), phanHoi));
+    }
+
+    @Test
+    @DisplayName("Danh mục không tồn tại bị từ chối")
+    void ghiDanhMucLa() {
+        String phanHoi = xuLy.xuLyMotDong("GHI CHI AN_CHOI 1000 2026-11-02 An");
+
+        assertAll(
+                () -> assertTrue(phanHoi.startsWith("LỖI:"), phanHoi),
+                () -> assertTrue(phanHoi.contains("danh mục"), phanHoi));
+    }
+
+    @Test
+    @DisplayName("Loại giao dịch không tồn tại bị từ chối")
+    void ghiLoaiLa() {
+        String phanHoi = xuLy.xuLyMotDong("GHI VAY AN_UONG 1000 2026-11-02 An");
+
+        assertAll(
+                () -> assertTrue(phanHoi.startsWith("LỖI:"), phanHoi),
+                () -> assertTrue(phanHoi.contains("loại"), phanHoi));
+    }
+
+    @Test
+    @DisplayName("Ngày sai định dạng bị từ chối")
+    void ghiNgaySai() {
+        String phanHoi = xuLy.xuLyMotDong("GHI CHI AN_UONG 1000 02-11-2026 An");
+
+        assertAll(
+                () -> assertTrue(phanHoi.startsWith("LỖI:"), phanHoi),
+                () -> assertTrue(phanHoi.contains("ngày"), phanHoi));
+    }
+
+    @Test
+    @DisplayName("Số tiền âm bị nghiệp vụ từ chối, không ghi vào sổ")
+    void ghiSoTienAm() {
+        String phanHoi = xuLy.xuLyMotDong("GHI CHI AN_UONG -5 2026-11-02 An");
+
+        assertAll(
+                () -> assertTrue(phanHoi.startsWith("LỖI:"), phanHoi),
+                () -> assertTrue(so.xem(null, null, null, null).isEmpty()));
+    }
+
+    // ---------- XEM ----------
+
+    @Test
+    @DisplayName("XEM khi sổ rỗng báo rõ không có khoản nào")
+    void xemRong() {
+        assertEquals("Không có khoản nào", xuLy.xuLyMotDong("XEM"));
+    }
+
+    @Test
+    @DisplayName("XEM liệt kê đủ khoản với nhãn tiếng Việt và tiền định dạng Việt Nam")
+    void xemCoDuLieu() {
+        xuLy.xuLyMotDong("GHI CHI AN_UONG 1000000 2026-11-02 An");
+        xuLy.xuLyMotDong("GHI CHI DI_LAI 2250000 2026-11-03 Bình");
+
+        String phanHoi = xuLy.xuLyMotDong("XEM");
+
+        assertAll(
+                () -> assertTrue(phanHoi.startsWith("Có 2 khoản:"), phanHoi),
+                () -> assertTrue(phanHoi.contains("Ăn uống"), phanHoi),
+                () -> assertTrue(phanHoi.contains("Đi lại"), phanHoi),
+                () -> assertTrue(phanHoi.contains("1.000.000 đồng"), phanHoi),
+                () -> assertTrue(phanHoi.contains("Bình"), phanHoi));
+    }
+
+    @Test
+    @DisplayName("XEM lọc theo khoảng ngày, hai đầu tính cả")
+    void xemLocKhoangNgay() {
+        xuLy.xuLyMotDong("GHI CHI AN_UONG 100000 2026-11-01 An");
+        xuLy.xuLyMotDong("GHI CHI AN_UONG 200000 2026-11-15 An");
+        xuLy.xuLyMotDong("GHI CHI AN_UONG 300000 2026-11-30 An");
+
+        String phanHoi = xuLy.xuLyMotDong("XEM 2026-11-01 2026-11-15");
+
+        assertTrue(phanHoi.startsWith("Có 2 khoản:"), phanHoi);
+    }
+
+    @Test
+    @DisplayName("Dấu * ở một đầu nghĩa là không giới hạn đầu đó")
+    void xemSaoNghiaLaKhongGioiHan() {
+        xuLy.xuLyMotDong("GHI CHI AN_UONG 100000 2026-10-20 An");
+        xuLy.xuLyMotDong("GHI CHI AN_UONG 200000 2026-11-15 An");
+
+        assertTrue(xuLy.xuLyMotDong("XEM * 2026-11-01").startsWith("Có 1 khoản:"));
+        assertTrue(xuLy.xuLyMotDong("XEM 2026-11-01 *").startsWith("Có 1 khoản:"));
+    }
+
+    @Test
+    @DisplayName("XEM với ngày sai bị từ chối")
+    void xemNgaySai() {
+        String phanHoi = xuLy.xuLyMotDong("XEM 2026-13-01 2026-11-15");
+
+        assertAll(
+                () -> assertTrue(phanHoi.startsWith("LỖI:"), phanHoi),
+                () -> assertTrue(phanHoi.contains("ngày"), phanHoi));
+    }
+
+    @Test
+    @DisplayName("XEM chỉ có một mốc ngày là sai cú pháp")
+    void xemThieuMotMocNgay() {
+        String phanHoi = xuLy.xuLyMotDong("XEM 2026-11-01");
+
+        assertTrue(phanHoi.startsWith("LỖI:"), phanHoi);
+    }
+
+    // ---------- TONG ----------
+
+    @Test
+    @DisplayName("TONG chỉ cộng khoản CHI của đúng tháng, bỏ qua khoản THU")
+    void tongThang() {
+        xuLy.xuLyMotDong("GHI CHI AN_UONG 1000000 2026-11-02 An");
+        xuLy.xuLyMotDong("GHI CHI DI_LAI 2250000 2026-11-03 Bình");
+        xuLy.xuLyMotDong("GHI THU KHAC 9000000 2026-11-04 An");
+
+        assertEquals("Tổng chi tháng 11/2026: 3.250.000 đồng", xuLy.xuLyMotDong("TONG 2026-11"));
+    }
+
+    @Test
+    @DisplayName("TONG tháng chưa có khoản nào trả 0 đồng")
+    void tongThangRong() {
+        assertEquals("Tổng chi tháng 12/2026: 0 đồng", xuLy.xuLyMotDong("TONG 2026-12"));
+    }
+
+    @Test
+    @DisplayName("TONG thiếu tham số hoặc sai định dạng bị từ chối")
+    void tongSaiCuPhap() {
+        assertAll(
+                () -> assertTrue(xuLy.xuLyMotDong("TONG").startsWith("LỖI:")),
+                () -> assertTrue(xuLy.xuLyMotDong("TONG thang-11").startsWith("LỖI:")),
+                () -> assertTrue(xuLy.xuLyMotDong("TONG 2026-11 2026-12").startsWith("LỖI:")));
+    }
+
+    // ---------- lệnh khác ----------
+
+    @Test
+    @DisplayName("Lệnh lạ và dòng rỗng bị từ chối nhưng không ném ngoại lệ")
+    void lenhLa() {
+        assertAll(
+                () -> assertTrue(xuLy.xuLyMotDong("ABC").startsWith("LỖI:")),
+                () -> assertTrue(xuLy.xuLyMotDong("").startsWith("LỖI:")),
+                () -> assertTrue(xuLy.xuLyMotDong("   ").startsWith("LỖI:")),
+                () -> assertTrue(xuLy.xuLyMotDong(null).startsWith("LỖI:")));
+    }
+
+    @Test
+    @DisplayName("GHI chưa đủ trường thì thông điệp nói rõ thiếu gì")
+    void thongDiepThieuTruongCoTenTruong() {
+        assertTrue(xuLy.xuLyMotDong("GHI CHI AN_UONG 1000").contains("ngày"));
+    }
+
+    @Test
+    @DisplayName("THOAT được nhận diện để máy chủ đóng kết nối")
+    void thoat() {
+        assertAll(
+                () -> assertEquals("Tạm biệt", xuLy.xuLyMotDong("THOAT")),
+                () -> assertTrue(xuLy.laThoat("thoát")),
+                () -> assertTrue(xuLy.laThoat("THOAT")),
+                () -> assertFalse(xuLy.laThoat("XEM")));
+    }
+}
