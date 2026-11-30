@@ -1,5 +1,6 @@
 package ajp201.de04.nghiepvu;
 
+import ajp201.de04.luutru.LoiLuuTru;
 import ajp201.de04.luutru.LuuTruCsv;
 import ajp201.de04.model.DanhMuc;
 import ajp201.de04.model.KetQua;
@@ -47,7 +48,41 @@ public class SoChiTieu {
             LocalDate ngay,
             String nguoiGhi,
             String ghiChu) {
-        throw new UnsupportedOperationException("F01: chưa cài đặt");
+        if (loai == null) {
+            return new KetQua.Loi<>("loại giao dịch không được để trống");
+        }
+        if (danhMuc == null) {
+            return new KetQua.Loi<>("danh mục không được để trống");
+        }
+        if (!Double.isFinite(soTien) || soTien <= 0) {
+            return new KetQua.Loi<>("số tiền phải là số hữu hạn lớn hơn 0");
+        }
+        if (ngay == null) {
+            return new KetQua.Loi<>("ngày không được để trống");
+        }
+        if (ngay.isAfter(LocalDate.now())) {
+            return new KetQua.Loi<>("ngày không được ở tương lai");
+        }
+        if (nguoiGhi == null || nguoiGhi.isBlank()) {
+            return new KetQua.Loi<>("người ghi không được để trống");
+        }
+
+        int id = idKeTiep;
+        KhoanChi khoan = new KhoanChi(
+                id, loai, danhMuc, soTien, ngay,
+                nguoiGhi.trim(),
+                ghiChu == null ? "" : ghiChu.trim());
+        cacKhoan.put(id, khoan);
+        idKeTiep = id + 1;
+        try {
+            luuTru.ghiSoChiTieu(duongDanSo, List.copyOf(cacKhoan.values()));
+        } catch (LoiLuuTru e) {
+            // Ghi tệp hỏng thì trả sổ về trạng thái trước đó, để bộ nhớ và tệp không lệch nhau.
+            cacKhoan.remove(id);
+            idKeTiep = id;
+            return new KetQua.Loi<>("không lưu được sổ: " + e.getMessage());
+        }
+        return new KetQua.Ok<>(id);
     }
 
     public synchronized KetQua<KhoanChi> sua(
