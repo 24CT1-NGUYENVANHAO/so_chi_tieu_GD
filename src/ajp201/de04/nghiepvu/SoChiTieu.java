@@ -248,12 +248,50 @@ public class SoChiTieu {
 
     // ---------- F09: ngân sách ----------
 
+    /**
+     * Đặt hoặc đổi hạn mức chi của một tháng, ghi ngay xuống tệp.
+     * Hạn mức phải là số hữu hạn lớn hơn 0; ghi tệp lỗi thì trả về giá trị cũ
+     * như trước khi gọi để bộ nhớ không lệch với đĩa.
+     */
     public synchronized KetQua<NganSach> datNganSach(YearMonth thang, double hanMuc) {
-        throw new UnsupportedOperationException("F09: chưa cài đặt");
+        if (thang == null) {
+            return new KetQua.Loi<>("tháng không được để trống");
+        }
+        if (!Double.isFinite(hanMuc) || hanMuc <= 0) {
+            return new KetQua.Loi<>("hạn mức phải là số dương hữu hạn");
+        }
+
+        boolean daCo = bangNganSach.containsKey(thang);
+        Double hanMucCu = bangNganSach.put(thang, hanMuc);
+        try {
+            luuTru.ghiNganSach(duongDanNganSach, bangNganSach);
+        } catch (LoiLuuTru e) {
+            if (daCo) {
+                bangNganSach.put(thang, hanMucCu);
+            } else {
+                bangNganSach.remove(thang);
+            }
+            return new KetQua.Loi<>("không lưu được ngân sách: " + e.getMessage());
+        }
+        return new KetQua.Ok<>(new NganSach(thang, hanMuc));
     }
 
+    /** Ngân sách đã đặt cho tháng; rỗng nếu tháng đó chưa đặt. */
     public synchronized Optional<NganSach> nganSachCua(YearMonth thang) {
-        throw new UnsupportedOperationException("F09: chưa cài đặt");
+        if (thang == null) {
+            return Optional.empty();
+        }
+        Double hanMuc = bangNganSach.get(thang);
+        return hanMuc == null ? Optional.empty() : Optional.of(new NganSach(thang, hanMuc));
+    }
+
+    /** Tháng đã có ngân sách và tổng chi đã vượt hạn mức (bằng đúng thì chưa vượt). */
+    public synchronized boolean vuotNganSach(YearMonth thang) {
+        if (thang == null) {
+            return false;
+        }
+        Double hanMuc = bangNganSach.get(thang);
+        return hanMuc != null && tongThang(thang) > hanMuc;
     }
 
     // ---------- F13: thống kê mở rộng ----------
