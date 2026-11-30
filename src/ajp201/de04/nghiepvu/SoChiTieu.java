@@ -396,12 +396,47 @@ public class SoChiTieu {
 
     /** Ba tháng chi nhiều nhất, nhiều nhất đứng đầu. */
     public synchronized List<YearMonth> baThangChiNhieuNhat() {
-        throw new UnsupportedOperationException("F13: chưa cài đặt");
+        Map<YearMonth, Double> tongChiTheoThang = new HashMap<>();
+        for (YearMonth thang : theoThang().keySet()) {
+            double tong = tongThang(thang);
+            if (tong > 0) {
+                tongChiTheoThang.put(thang, tong);
+            }
+        }
+        return tongChiTheoThang.entrySet().stream()
+                .sorted((x, y) -> {
+                    int theoTien = Double.compare(y.getValue(), x.getValue());
+                    return theoTien != 0 ? theoTien : y.getKey().compareTo(x.getKey());
+                })
+                .limit(3)
+                .map(Map.Entry::getKey)
+                .toList();
     }
 
     /** Danh mục tăng chi nhanh nhất so với tháng liền trước; rỗng nếu không so được. */
     public synchronized Optional<DanhMuc> danhMucTangNhanhNhat() {
-        throw new UnsupportedOperationException("F13: chưa cài đặt");
+        YearMonth thangGanNhat = null;
+        for (YearMonth thang : theoThang().keySet()) {
+            if (tongThang(thang) > 0) {
+                thangGanNhat = thang;
+            }
+        }
+        if (thangGanNhat == null) {
+            return Optional.empty();
+        }
+        Map<DanhMuc, Double> thangNay = tongTheoDanhMuc(thangGanNhat);
+        Map<DanhMuc, Double> thangTruoc = tongTheoDanhMuc(thangGanNhat.minusMonths(1));
+
+        DanhMuc tangNhanhNhat = null;
+        double mucTangLonNhat = 0;
+        for (DanhMuc danhMuc : DanhMuc.values()) {
+            double mucTang = thangNay.getOrDefault(danhMuc, 0.0) - thangTruoc.getOrDefault(danhMuc, 0.0);
+            if (tangNhanhNhat == null ? mucTang > 1e-9 : mucTang > mucTangLonNhat + 1e-9) {
+                tangNhanhNhat = danhMuc;
+                mucTangLonNhat = mucTang;
+            }
+        }
+        return Optional.ofNullable(tangNhanhNhat);
     }
 
     // ---------- kiểm tra dữ liệu dùng chung cho ghi/sửa ----------
