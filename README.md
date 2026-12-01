@@ -61,12 +61,16 @@ Mở hai cửa sổ dòng lệnh tại thư mục gốc.
 Cửa sổ 1 — máy chủ (tham số là cổng):
 
 ```bash
+chcp 65001
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 java -cp bin ajp201.de04.mang.MayChuTcp 9000
 ```
 
 Cửa sổ 2 — client:
 
 ```bash
+chcp 65001
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 java -cp bin ajp201.de04.giaodien.ClientTcp localhost 9000
 ```
 
@@ -78,6 +82,8 @@ console đang ở bảng mã 437. Đây chỉ là lỗi hiển thị, dữ liệ
 | Lệnh | Dạng đầy đủ | Ý nghĩa |
 |---|---|---|
 | `GHI` | `GHI <THU\|CHI> <DANH_MUC> <SỐ_TIỀN> <yyyy-MM-dd> <NGƯỜI_GHI> [GHI_CHÚ]` | Thêm một khoản, trả về id vừa cấp |
+| `SUA` | `SUA <id> <DANH_MUC> <SỐ_TIỀN> <yyyy-MM-dd> <NGƯỜI_GHI> [GHI_CHÚ]` | Sửa nội dung một khoản theo id (giữ nguyên THU/CHI) |
+| `XOA` | `XOA <id>` | Xoá một khoản theo id |
 | `XEM` | `XEM [<từ ngày> <đến ngày>]` | Liệt kê khoản trong khoảng ngày, mới nhất trước; bỏ trống = tất cả, `*` = không giới hạn đầu đó |
 | `TONG` | `TONG <yyyy-MM>` | Tổng chi của tháng |
 | `THOAT` | `THOAT` (hoặc `THOÁT`) | Đóng kết nối |
@@ -88,6 +94,8 @@ Ví dụ:
 
 ```
 GHI CHI AN_UONG 120000 2026-11-28 Hào đi chợ
+SUA 1 KHAC 150000 2026-11-28 Hào sửa lại số tiền
+XOA 2
 XEM 2026-11-01 2026-11-30
 XEM
 TONG 2026-11

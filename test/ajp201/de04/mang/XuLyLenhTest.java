@@ -1,6 +1,7 @@
 package ajp201.de04.mang;
 
 import ajp201.de04.luutru.LuuTruCsv;
+import ajp201.de04.model.DanhMuc;
 import ajp201.de04.model.KhoanChi;
 import ajp201.de04.model.LoaiGiaoDich;
 import ajp201.de04.nghiepvu.SoChiTieu;
@@ -227,6 +228,118 @@ class XuLyLenhTest {
                 () -> assertTrue(xuLy.xuLyMotDong("TONG").startsWith("LỖI:")),
                 () -> assertTrue(xuLy.xuLyMotDong("TONG thang-11").startsWith("LỖI:")),
                 () -> assertTrue(xuLy.xuLyMotDong("TONG 2026-11 2026-12").startsWith("LỖI:")));
+    }
+
+    // ---------- SUA ----------
+
+    @Test
+    @DisplayName("SUA đổi được danh mục, tiền, ngày, người ghi, ghi chú; giữ mã và loại khoản")
+    void suaHopLe() {
+        xuLy.xuLyMotDong("GHI CHI AN_UONG 1000000 2026-11-02 Me an sang");
+
+        String phanHoi = xuLy.xuLyMotDong("SUA 1 KHAC 2500000 2026-11-20 Bo tien dien");
+
+        KhoanChi sau = so.timTheoId(1).orElseThrow();
+        assertAll(
+                () -> assertEquals("Đã sửa khoản #1", phanHoi),
+                () -> assertEquals(LoaiGiaoDich.CHI, sau.loai()),
+                () -> assertEquals(DanhMuc.KHAC, sau.danhMuc()),
+                () -> assertEquals(2_500_000, sau.soTien()),
+                () -> assertEquals(LocalDate.parse("2026-11-20"), sau.ngay()),
+                () -> assertEquals("Bo", sau.nguoiGhi()),
+                () -> assertEquals("tien dien", sau.ghiChu()),
+                () -> assertEquals(1, so.xem(null, null, null, null).size()));
+    }
+
+    @Test
+    @DisplayName("SUA mã khoản không tồn tại bị từ chối")
+    void suaIdKhongTonTai() {
+        String phanHoi = xuLy.xuLyMotDong("SUA 99 AN_UONG 1000 2026-11-02 An");
+
+        assertAll(
+                () -> assertTrue(phanHoi.startsWith("LỖI:"), phanHoi),
+                () -> assertTrue(phanHoi.contains("không tìm thấy"), phanHoi));
+    }
+
+    @Test
+    @DisplayName("SUA thiếu trường bị từ chối và không đổi dữ liệu cũ")
+    void suaThieuTruong() {
+        xuLy.xuLyMotDong("GHI CHI AN_UONG 1000000 2026-11-02 Me");
+
+        String phanHoi = xuLy.xuLyMotDong("SUA 1 AN_UONG 1000");
+
+        assertAll(
+                () -> assertTrue(phanHoi.startsWith("LỖI:"), phanHoi),
+                () -> assertTrue(phanHoi.contains("thiếu"), phanHoi),
+                () -> assertEquals(1_000_000, so.timTheoId(1).orElseThrow().soTien()));
+    }
+
+    @Test
+    @DisplayName("SUA mã khoản không phải số bị từ chối")
+    void suaIdKhongPhaiSo() {
+        String phanHoi = xuLy.xuLyMotDong("SUA mot CHI AN_UONG 1000 2026-11-02 An");
+
+        assertAll(
+                () -> assertTrue(phanHoi.startsWith("LỖI:"), phanHoi),
+                () -> assertTrue(phanHoi.contains("mã khoản"), phanHoi));
+    }
+
+    @Test
+    @DisplayName("SUA danh mục không tồn tại bị từ chối và dữ liệu cũ giữ nguyên")
+    void suaDanhMucLa() {
+        xuLy.xuLyMotDong("GHI CHI AN_UONG 1000000 2026-11-02 Me");
+
+        String phanHoi = xuLy.xuLyMotDong("SUA 1 AN_CHOI 1000 2026-11-02 An");
+
+        assertAll(
+                () -> assertTrue(phanHoi.startsWith("LỖI:"), phanHoi),
+                () -> assertTrue(phanHoi.contains("danh mục"), phanHoi),
+                () -> assertEquals(DanhMuc.AN_UONG, so.timTheoId(1).orElseThrow().danhMuc()));
+    }
+
+    // ---------- XOA ----------
+
+    @Test
+    @DisplayName("XOA xoá đúng khoản theo mã, các khoản khác còn nguyên")
+    void xoaHopLe() {
+        xuLy.xuLyMotDong("GHI CHI AN_UONG 1000 2026-11-02 Me");
+        xuLy.xuLyMotDong("GHI CHI DI_LAI 2000 2026-11-03 Bo");
+
+        String phanHoi = xuLy.xuLyMotDong("XOA 1");
+
+        List<KhoanChi> con = so.xem(null, null, null, null);
+        assertAll(
+                () -> assertEquals("Đã xóa khoản #1", phanHoi),
+                () -> assertEquals(1, con.size()),
+                () -> assertEquals(2, con.get(0).id()));
+    }
+
+    @Test
+    @DisplayName("XOA mã khoản không tồn tại bị từ chối")
+    void xoaIdKhongTonTai() {
+        String phanHoi = xuLy.xuLyMotDong("XOA 99");
+
+        assertAll(
+                () -> assertTrue(phanHoi.startsWith("LỖI:"), phanHoi),
+                () -> assertTrue(phanHoi.contains("không tìm thấy"), phanHoi));
+    }
+
+    @Test
+    @DisplayName("XOA sai cú pháp bị từ chối")
+    void xoaSaiCuPhap() {
+        assertAll(
+                () -> assertTrue(xuLy.xuLyMotDong("XOA").startsWith("LỖI:")),
+                () -> assertTrue(xuLy.xuLyMotDong("XOA 1 2").startsWith("LỖI:")));
+    }
+
+    @Test
+    @DisplayName("XOA mã khoản không phải số bị từ chối")
+    void xoaIdKhongPhaiSo() {
+        String phanHoi = xuLy.xuLyMotDong("XOA mot");
+
+        assertAll(
+                () -> assertTrue(phanHoi.startsWith("LỖI:"), phanHoi),
+                () -> assertTrue(phanHoi.contains("mã khoản"), phanHoi));
     }
 
     // ---------- lệnh khác ----------
