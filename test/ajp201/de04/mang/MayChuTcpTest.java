@@ -59,6 +59,7 @@ class MayChuTcpTest {
         int cong = moMayChu();
 
         String phanHoi = goi(cong,
+                "NGANSACH 2026-11 5000000",
                 "GHI CHI AN_UONG 1000000 2026-11-02 Me",
                 "TONG 2026-11");
 
@@ -70,6 +71,7 @@ class MayChuTcpTest {
     @DisplayName("Hai client ghi đồng thời đều thành công, không mất khoản nào")
     void haiClientGhiDongThoi() throws Exception {
         int cong = moMayChu();
+        goi(cong, "NGANSACH 2026-11 5000000");
         CountDownLatch sanSang = new CountDownLatch(2);
         CountDownLatch xong = new CountDownLatch(2);
         Thread mot = new Thread(() -> ghiSongSong(cong, "GHI CHI AN_UONG 100000 2026-11-02 An", sanSang, xong));

@@ -38,6 +38,9 @@ class XuLyLenhTest {
                 thuMuc.resolve("so.csv").toString(),
                 thuMuc.resolve("ngan-sach.csv").toString());
         xuLy = new XuLyLenh(so, thuMuc.toString());
+        // Quy tắc mới: tháng phải có ngân sách rồi mới được ghi thu chi.
+        xuLy.xuLyMotDong("NGANSACH 2026-10 100000000");
+        xuLy.xuLyMotDong("NGANSACH 2026-11 100000000");
     }
 
     // ---------- GHI ----------
@@ -417,7 +420,7 @@ class XuLyLenhTest {
     @Test
     @DisplayName("NGANSACH chỉ có tháng nghĩa là xem, tháng chưa đặt báo rõ")
     void xemNganSachChuaDat() {
-        String phanHoi = xuLy.xuLyMotDong("NGANSACH 2026-11");
+        String phanHoi = xuLy.xuLyMotDong("NGANSACH 2026-09");
 
         assertAll(
                 () -> assertFalse(phanHoi.startsWith("LỖI:"), phanHoi),
@@ -449,14 +452,25 @@ class XuLyLenhTest {
     }
 
     @Test
-    @DisplayName("GHI không cảnh báo khi tháng chưa đặt ngân sách hoặc còn trong hạn mức")
-    void ghiKhongCanhBaoKhiChuaVuot() {
-        String chuaDat = xuLy.xuLyMotDong("GHI CHI AN_UONG 50000 2026-11-02 Me");
+    @DisplayName("Tháng chưa đặt ngân sách thì GHI bị từ chối, chưa ghi gì vào sổ")
+    void ghiBiTuChoiKhiChuaDatNganSach() {
+        String phanHoi = xuLy.xuLyMotDong("GHI CHI AN_UONG 50000 2026-09-02 Me");
+
+        assertAll(
+                () -> assertTrue(phanHoi.startsWith("LỖI:"), phanHoi),
+                () -> assertTrue(phanHoi.contains("chưa đặt ngân sách"), phanHoi),
+                () -> assertTrue(phanHoi.contains("NGANSACH 2026-09"), phanHoi),
+                () -> assertTrue(so.xem(null, null, null, null).isEmpty()));
+    }
+
+    @Test
+    @DisplayName("GHI không cảnh báo khi còn trong hạn mức tháng")
+    void ghiKhongCanhBaoKhiConTrongHanMuc() {
         xuLy.xuLyMotDong("NGANSACH 2026-11 100000");
         String conHan = xuLy.xuLyMotDong("GHI CHI AN_UONG 40000 2026-11-03 Bo");
 
         assertAll(
-                () -> assertFalse(chuaDat.contains("vượt ngân sách"), chuaDat),
+                () -> assertTrue(conHan.startsWith("Đã ghi khoản #"), conHan),
                 () -> assertFalse(conHan.contains("vượt ngân sách"), conHan));
     }
 
