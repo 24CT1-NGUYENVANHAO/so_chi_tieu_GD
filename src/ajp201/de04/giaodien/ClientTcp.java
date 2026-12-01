@@ -1,5 +1,7 @@
 package ajp201.de04.giaodien;
 
+import ajp201.de04.mang.MayChuTcp;
+
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
@@ -31,6 +33,8 @@ public class ClientTcp {
         System.out.println("Lệnh: GHI <THU|CHI> <danh mục> <số tiền> <yyyy-MM-dd> <người ghi> [ghi chú]");
         System.out.println("      SUA <id> <danh mục> <số tiền> <yyyy-MM-dd> <người ghi> [ghi chú]");
         System.out.println("      XOA <id>   |   XEM [<từ ngày> <đến ngày>]   |   TONG <yyyy-MM>");
+        System.out.println("      TONGDM <yyyy-MM>   |   TONGNGUOI <yyyy-MM>");
+        System.out.println("      NGANSACH <yyyy-MM> [<hạn mức>]   |   BAOCAO <yyyy-MM>");
 
         try (Socket socket = new Socket(may, cong);
              BufferedReader banPhim = new BufferedReader(
@@ -45,41 +49,27 @@ public class ClientTcp {
                 guiDi.write(dong);
                 guiDi.write('\n');
                 guiDi.flush();
-                if (dong.trim().equalsIgnoreCase("thoat") || dong.trim().equalsIgnoreCase("thoát")) {
-                    System.out.println(nhanVe.readLine());
-                    break;
-                }
-                String phanHoi = nhanVe.readLine();
-                if (phanHoi == null) {
-                    System.out.println("Máy chủ đã đóng kết nối.");
-                    break;
-                }
-                System.out.println(phanHoi);
-                // XEM trả về nhiều dòng: dòng đầu "Có n khoản:" cho biết còn phải đọc bao nhiêu dòng nữa.
-                int soDongThem = soDongThemCua(phanHoi);
-                for (int i = 0; i < soDongThem; i++) {
-                    String dongThem = nhanVe.readLine();
-                    if (dongThem == null) {
+
+                // Máy chủ kết thúc mỗi phản hồi bằng dòng đánh dấu, nên cứ đọc tới đó.
+                boolean conKetNoi = true;
+                String phanHoi;
+                while ((phanHoi = nhanVe.readLine()) != null) {
+                    if (MayChuTcp.KET_THUC_DONG.equals(phanHoi)) {
                         break;
                     }
-                    System.out.println(dongThem);
+                    System.out.println(phanHoi);
+                }
+                if (phanHoi == null) {
+                    System.out.println("Máy chủ đã đóng kết nối.");
+                    conKetNoi = false;
+                }
+                String gon = dong.trim();
+                if (!conKetNoi || gon.equalsIgnoreCase("thoat") || gon.equalsIgnoreCase("thoát")) {
+                    break;
                 }
             }
         } catch (IOException e) {
             System.err.println("Không kết nối được tới " + may + ":" + cong + " — " + e.getMessage());
-        }
-    }
-
-    /** Dòng "Có 3 khoản:" nghĩa là còn 3 dòng chi tiết phải đọc tiếp. */
-    private static int soDongThemCua(String phanHoi) {
-        if (!phanHoi.startsWith("Có ") || !phanHoi.endsWith("khoản:")) {
-            return 0;
-        }
-        String giua = phanHoi.substring(3, phanHoi.length() - "khoản:".length()).trim();
-        try {
-            return Integer.parseInt(giua);
-        } catch (NumberFormatException e) {
-            return 0;
         }
     }
 }

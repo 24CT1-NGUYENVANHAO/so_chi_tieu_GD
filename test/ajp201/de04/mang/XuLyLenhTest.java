@@ -37,7 +37,7 @@ class XuLyLenhTest {
                 new LuuTruCsv(),
                 thuMuc.resolve("so.csv").toString(),
                 thuMuc.resolve("ngan-sach.csv").toString());
-        xuLy = new XuLyLenh(so);
+        xuLy = new XuLyLenh(so, thuMuc.toString());
     }
 
     // ---------- GHI ----------
@@ -340,6 +340,152 @@ class XuLyLenhTest {
         assertAll(
                 () -> assertTrue(phanHoi.startsWith("LỖI:"), phanHoi),
                 () -> assertTrue(phanHoi.contains("mã khoản"), phanHoi));
+    }
+
+    // ---------- TONGDM / TONGNGUOI ----------
+
+    @Test
+    @DisplayName("TONGDM cộng chi theo từng danh mục, bỏ khoản THU và danh mục rỗng")
+    void tongTheoDanhMuc() {
+        xuLy.xuLyMotDong("GHI CHI AN_UONG 100000 2026-11-02 Me");
+        xuLy.xuLyMotDong("GHI CHI AN_UONG 50000 2026-11-03 Bo");
+        xuLy.xuLyMotDong("GHI CHI DI_LAI 30000 2026-11-04 Bo");
+        xuLy.xuLyMotDong("GHI THU KHAC 900000 2026-11-05 Me");
+
+        String phanHoi = xuLy.xuLyMotDong("TONGDM 2026-11");
+
+        assertAll(
+                () -> assertTrue(phanHoi.contains("Ăn uống"), phanHoi),
+                () -> assertTrue(phanHoi.contains("150.000"), phanHoi),
+                () -> assertTrue(phanHoi.contains("Đi lại"), phanHoi),
+                () -> assertTrue(phanHoi.contains("30.000"), phanHoi),
+                () -> assertFalse(phanHoi.contains("900.000"), phanHoi));
+    }
+
+    @Test
+    @DisplayName("TONGDM tháng không có khoản chi nào thì báo rỗng, không ném lỗi")
+    void tongTheoDanhMucRong() {
+        String phanHoi = xuLy.xuLyMotDong("TONGDM 2026-11");
+
+        assertAll(
+                () -> assertFalse(phanHoi.startsWith("LỖI:"), phanHoi),
+                () -> assertTrue(phanHoi.contains("không có khoản chi"), phanHoi));
+    }
+
+    @Test
+    @DisplayName("TONGDM tháng sai định dạng bị từ chối")
+    void tongTheoDanhMucSaiThang() {
+        assertAll(
+                () -> assertTrue(xuLy.xuLyMotDong("TONGDM").startsWith("LỖI:")),
+                () -> assertTrue(xuLy.xuLyMotDong("TONGDM 2026-13").startsWith("LỖI:")),
+                () -> assertTrue(xuLy.xuLyMotDong("TONGDM 11-2026").startsWith("LỖI:")));
+    }
+
+    @Test
+    @DisplayName("TONGNGUOI cộng chi theo từng người ghi trong tháng")
+    void tongTheoNguoi() {
+        xuLy.xuLyMotDong("GHI CHI AN_UONG 100000 2026-11-02 Me");
+        xuLy.xuLyMotDong("GHI CHI DI_LAI 40000 2026-11-03 Me");
+        xuLy.xuLyMotDong("GHI CHI KHAC 60000 2026-11-04 Bo");
+
+        String phanHoi = xuLy.xuLyMotDong("TONGNGUOI 2026-11");
+
+        assertAll(
+                () -> assertTrue(phanHoi.contains("Me"), phanHoi),
+                () -> assertTrue(phanHoi.contains("140.000"), phanHoi),
+                () -> assertTrue(phanHoi.contains("Bo"), phanHoi),
+                () -> assertTrue(phanHoi.contains("60.000"), phanHoi));
+    }
+
+    // ---------- NGANSACH ----------
+
+    @Test
+    @DisplayName("NGANSACH đặt hạn mức rồi xem lại được trạng thái chi tiêu")
+    void datVaXemNganSach() {
+        xuLy.xuLyMotDong("GHI CHI AN_UONG 120000 2026-11-02 Me");
+
+        String dat = xuLy.xuLyMotDong("NGANSACH 2026-11 100000");
+        String xem = xuLy.xuLyMotDong("NGANSACH 2026-11");
+
+        assertAll(
+                () -> assertEquals("Đã đặt ngân sách tháng 11/2026: 100.000 đồng", dat),
+                () -> assertTrue(xem.contains("100.000"), xem),
+                () -> assertTrue(xem.contains("120.000"), xem),
+                () -> assertTrue(xem.contains("vượt 20.000"), xem));
+    }
+
+    @Test
+    @DisplayName("NGANSACH chỉ có tháng nghĩa là xem, tháng chưa đặt báo rõ")
+    void xemNganSachChuaDat() {
+        String phanHoi = xuLy.xuLyMotDong("NGANSACH 2026-11");
+
+        assertAll(
+                () -> assertFalse(phanHoi.startsWith("LỖI:"), phanHoi),
+                () -> assertTrue(phanHoi.contains("chưa đặt"), phanHoi));
+    }
+
+    @Test
+    @DisplayName("NGANSACH hạn mức không dương hoặc sai cú pháp bị từ chối")
+    void nganSachSaiCuPhap() {
+        assertAll(
+                () -> assertTrue(xuLy.xuLyMotDong("NGANSACH").startsWith("LỖI:")),
+                () -> assertTrue(xuLy.xuLyMotDong("NGANSACH 2026-11 0").startsWith("LỖI:")),
+                () -> assertTrue(xuLy.xuLyMotDong("NGANSACH 2026-11 -5").startsWith("LỖI:")),
+                () -> assertTrue(xuLy.xuLyMotDong("NGANSACH 2026-11 abc").startsWith("LỖI:")),
+                () -> assertTrue(xuLy.xuLyMotDong("NGANSACH 2026-11 1000 2000").startsWith("LỖI:")));
+    }
+
+    @Test
+    @DisplayName("GHI cảnh báo ngay khi khoản vừa ghi làm vượt ngân sách tháng")
+    void ghiCanhBaoVuotNganSach() {
+        xuLy.xuLyMotDong("NGANSACH 2026-11 100000");
+
+        String phanHoi = xuLy.xuLyMotDong("GHI CHI AN_UONG 150000 2026-11-02 Me");
+
+        assertAll(
+                () -> assertTrue(phanHoi.startsWith("Đã ghi khoản #1"), phanHoi),
+                () -> assertTrue(phanHoi.contains("vượt ngân sách"), phanHoi),
+                () -> assertTrue(phanHoi.contains("50.000"), phanHoi));
+    }
+
+    @Test
+    @DisplayName("GHI không cảnh báo khi tháng chưa đặt ngân sách hoặc còn trong hạn mức")
+    void ghiKhongCanhBaoKhiChuaVuot() {
+        String chuaDat = xuLy.xuLyMotDong("GHI CHI AN_UONG 50000 2026-11-02 Me");
+        xuLy.xuLyMotDong("NGANSACH 2026-11 100000");
+        String conHan = xuLy.xuLyMotDong("GHI CHI AN_UONG 40000 2026-11-03 Bo");
+
+        assertAll(
+                () -> assertFalse(chuaDat.contains("vượt ngân sách"), chuaDat),
+                () -> assertFalse(conHan.contains("vượt ngân sách"), conHan));
+    }
+
+    // ---------- BAOCAO ----------
+
+    @Test
+    @DisplayName("BAOCAO in báo cáo tháng và ghi ra tệp trong thư mục dữ liệu")
+    void baoCaoThang() throws Exception {
+        xuLy.xuLyMotDong("GHI CHI AN_UONG 120000 2026-11-02 Me");
+        xuLy.xuLyMotDong("NGANSACH 2026-11 100000");
+
+        String phanHoi = xuLy.xuLyMotDong("BAOCAO 2026-11");
+
+        Path tep = thuMuc.resolve("bao-cao-2026-11.txt");
+        assertAll(
+                () -> assertTrue(phanHoi.contains("BÁO CÁO CHI TIÊU THÁNG 11/2026"), phanHoi),
+                () -> assertTrue(phanHoi.contains("Tổng chi: 120.000 đồng"), phanHoi),
+                () -> assertTrue(phanHoi.contains("vượt 20.000"), phanHoi),
+                () -> assertTrue(java.nio.file.Files.exists(tep), "chưa ghi tệp báo cáo"),
+                () -> assertTrue(java.nio.file.Files.readString(tep).contains("Ăn uống")));
+    }
+
+    @Test
+    @DisplayName("BAOCAO thiếu tháng hoặc tháng sai bị từ chối")
+    void baoCaoSaiCuPhap() {
+        assertAll(
+                () -> assertTrue(xuLy.xuLyMotDong("BAOCAO").startsWith("LỖI:")),
+                () -> assertTrue(xuLy.xuLyMotDong("BAOCAO 2026-11 12").startsWith("LỖI:")),
+                () -> assertTrue(xuLy.xuLyMotDong("BAOCAO 2026-13").startsWith("LỖI:")));
     }
 
     // ---------- lệnh khác ----------
