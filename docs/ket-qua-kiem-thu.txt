@@ -1,13 +1,13 @@
 KIEM THU DE 04 - SO CHI TIEU DUNG CHUNG CUA MOT GIA DINH
-Thoi diem: 01/12/2026 12:18:28,57
+Thoi diem: 01/12/2026 12:19:37,58
 
 [1/3] Bien dich src/ va test/ ...
 Bien dich thanh cong.
 
 --- Lan 1/5 ---
-[DichVuNen] lỗi khi chạy báo cáo cuối ngày: C:\Users\ACER\AppData\Local\Temp\junit-3605017106839753347\da-co-tap-tin
+[DichVuNen] lỗi khi chạy báo cáo cuối ngày: C:\Users\ACER\AppData\Local\Temp\junit-15914317610280176456\da-co-tap-tin
 
-Test run finished after 1948 ms
+Test run finished after 2083 ms
 [        21 containers found      ]
 [         0 containers skipped    ]
 [        21 containers started    ]
@@ -24,9 +24,9 @@ Test run finished after 1948 ms
 Lan 1: DAT
 
 --- Lan 2/5 ---
-[DichVuNen] lỗi khi chạy báo cáo cuối ngày: C:\Users\ACER\AppData\Local\Temp\junit-275449647189610732\da-co-tap-tin
+[DichVuNen] lỗi khi chạy báo cáo cuối ngày: C:\Users\ACER\AppData\Local\Temp\junit-16836582762347887638\da-co-tap-tin
 
-Test run finished after 2009 ms
+Test run finished after 2003 ms
 [        21 containers found      ]
 [         0 containers skipped    ]
 [        21 containers started    ]
@@ -43,9 +43,9 @@ Test run finished after 2009 ms
 Lan 2: DAT
 
 --- Lan 3/5 ---
-[DichVuNen] lỗi khi chạy báo cáo cuối ngày: C:\Users\ACER\AppData\Local\Temp\junit-8679781473904650937\da-co-tap-tin
+[DichVuNen] lỗi khi chạy báo cáo cuối ngày: C:\Users\ACER\AppData\Local\Temp\junit-2874212205064796414\da-co-tap-tin
 
-Test run finished after 1926 ms
+Test run finished after 2009 ms
 [        21 containers found      ]
 [         0 containers skipped    ]
 [        21 containers started    ]
@@ -62,9 +62,9 @@ Test run finished after 1926 ms
 Lan 3: DAT
 
 --- Lan 4/5 ---
-[DichVuNen] lỗi khi chạy báo cáo cuối ngày: C:\Users\ACER\AppData\Local\Temp\junit-10658942872583400691\da-co-tap-tin
+[DichVuNen] lỗi khi chạy báo cáo cuối ngày: C:\Users\ACER\AppData\Local\Temp\junit-6602177263836959353\da-co-tap-tin
 
-Test run finished after 1926 ms
+Test run finished after 2034 ms
 [        21 containers found      ]
 [         0 containers skipped    ]
 [        21 containers started    ]
@@ -81,9 +81,9 @@ Test run finished after 1926 ms
 Lan 4: DAT
 
 --- Lan 5/5 ---
-[DichVuNen] lỗi khi chạy báo cáo cuối ngày: C:\Users\ACER\AppData\Local\Temp\junit-12945213855248546935\da-co-tap-tin
+[DichVuNen] lỗi khi chạy báo cáo cuối ngày: C:\Users\ACER\AppData\Local\Temp\junit-6303080073098240844\da-co-tap-tin
 
-Test run finished after 2148 ms
+Test run finished after 1807 ms
 [        21 containers found      ]
 [         0 containers skipped    ]
 [        21 containers started    ]

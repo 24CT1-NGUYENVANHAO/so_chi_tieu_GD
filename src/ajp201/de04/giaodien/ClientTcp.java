@@ -29,7 +29,8 @@ public class ClientTcp {
 
         System.out.println("Kết nối tới " + may + ":" + cong + " (gõ THOAT để thoát)");
         System.out.println("Lệnh: GHI <THU|CHI> <danh mục> <số tiền> <yyyy-MM-dd> <người ghi> [ghi chú]");
-        System.out.println("      XEM [<từ ngày> <đến ngày>]   |   TONG <yyyy-MM>");
+        System.out.println("      SUA <id> <danh mục> <số tiền> <yyyy-MM-dd> <người ghi> [ghi chú]");
+        System.out.println("      XOA <id>   |   XEM [<từ ngày> <đến ngày>]   |   TONG <yyyy-MM>");
 
         try (Socket socket = new Socket(may, cong);
              BufferedReader banPhim = new BufferedReader(
