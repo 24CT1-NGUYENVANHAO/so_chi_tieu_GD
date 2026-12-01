@@ -70,14 +70,17 @@ Cửa sổ 2 — client:
 java -cp bin ajp201.de04.giaodien.ClientTcp localhost 9000
 ```
 
+Trên Windows, nếu tiếng Việt hiện thành ký tự rác (`M├íy chß╗º`), gõ `chcp 65001` trong mỗi cửa sổ trước khi chạy —
+console đang ở bảng mã 437. Đây chỉ là lỗi hiển thị, dữ liệu ghi ra tệp vẫn đúng UTF-8.
+
 ## Cú pháp lệnh của client
 
 | Lệnh | Dạng đầy đủ | Ý nghĩa |
 |---|---|---|
 | `GHI` | `GHI <THU\|CHI> <DANH_MUC> <SỐ_TIỀN> <yyyy-MM-dd> <NGƯỜI_GHI> [GHI_CHÚ]` | Thêm một khoản, trả về id vừa cấp |
-| `XEM` | `XEM <yyyy-MM> [DANH_MUC] [NGƯỜI_GHI]` | Liệt kê khoản trong tháng, mới nhất trước |
-| `TONG` | `TONG <yyyy-MM>` | Tổng chi tháng, tổng theo danh mục, cảnh báo ngân sách |
-| `THOAT` | `THOAT` | Đóng kết nối |
+| `XEM` | `XEM [<từ ngày> <đến ngày>]` | Liệt kê khoản trong khoảng ngày, mới nhất trước; bỏ trống = tất cả, `*` = không giới hạn đầu đó |
+| `TONG` | `TONG <yyyy-MM>` | Tổng chi của tháng |
+| `THOAT` | `THOAT` (hoặc `THOÁT`) | Đóng kết nối |
 
 Danh mục hợp lệ: `AN_UONG`, `DI_LAI`, `HOC_TAP`, `Y_TE`, `GIA_DINH`, `GIAI_TRI`, `KHAC`.
 
@@ -85,8 +88,10 @@ Ví dụ:
 
 ```
 GHI CHI AN_UONG 120000 2026-11-28 Hào đi chợ
-XEM 2026-11 AN_UONG
+XEM 2026-11-01 2026-11-30
+XEM
 TONG 2026-11
+THOAT
 ```
 
 ## Dữ liệu
