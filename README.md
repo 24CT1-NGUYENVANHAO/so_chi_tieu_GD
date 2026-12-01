@@ -4,8 +4,8 @@ Bài tập lớn môn AJP201. Ứng dụng cho phép các thành viên trong gia
 các khoản thu/chi qua mạng TCP; số liệu được tổng hợp theo tháng, theo danh mục, theo người ghi;
 ngân sách tháng được cảnh báo khi chi vượt; cuối mỗi ngày luồng nền tự xuất báo cáo ra tệp.
 
-**Trạng thái:** bộ khung (Bước 2) + JUnit đã chạy được (Bước 4). Các lớp đã có trường và chữ ký hàm,
-thân hàm còn ném `UnsupportedOperationException`. Logic được cài dần ở Bước 5 theo thứ tự F01 → F13.
+**Trạng thái:** hoàn thành 13/13 chức năng F01–F13. Toàn bộ kiểm thử tự động đạt (172 test), chạy lặp
+5 lần liên tiếp đều đạt — xem `docs/ket-qua-kiem-thu.txt`.
 
 - Danh sách chức năng: `docs/danh-sach-chuc-nang.md`
 - Sơ đồ: `docs/so-do/`
@@ -28,11 +28,12 @@ sổ_chi_tiêu/
 │   ├── luutru/      LuuTruCsv (F05, F10) · LoiLuuTru (ngoại lệ tự định nghĩa)
 │   ├── mang/        MayChuTcp, XuLyLenh (F11)
 │   └── giaodien/    ClientTcp (F11)
-├── test/ajp201/de04/   kiểm thử JUnit Jupiter (điền dần ở Bước 5)
+├── test/ajp201/de04/   kiểm thử JUnit Jupiter (172 test)
 ├── lib/                junit-platform-console-standalone-6.1.3.jar
 ├── bin/                đầu ra .class, không commit
 ├── data/               so-chi-tieu.csv, ngan-sach.csv, bao-cao-YYYY-MM.txt
-├── docs/               danh-sach-chuc-nang.md, so-do/
+├── docs/               danh-sach-chuc-nang.md, so-do/, ket-qua-kiem-thu.txt
+├── kiemthu.bat         chạy toàn bộ kiểm thử bằng một lệnh
 └── README.md
 ```
 
@@ -133,6 +134,27 @@ javac -encoding UTF-8 -cp "lib\junit-platform-console-standalone-6.1.3.jar" -d b
 java -jar lib\junit-platform-console-standalone-6.1.3.jar execute -cp bin --scan-class-path
 ```
 
-Kết quả hiện tại: 3/3 test đạt (`test/ajp201/de04/model/KhoanChiTest.java`).
-Ở Bước 6 sẽ thêm `kiemthu.bat` chạy một lệnh, ghi kết quả ra `docs/ket-qua-kiem-thu.txt`,
-dòng cuối là `ĐẠT` hoặc `HỎNG`.
+## Một lệnh kiểm thử
+
+```bat
+.\kiemthu.bat
+```
+
+Tệp này xoá `bin/`, biên dịch lại toàn bộ `src/` và `test/`, chạy JUnit 5 **5 lần** (đề 04 là đề đa luồng),
+ghi chi tiết từng lần ra `docs/ket-qua-kiem-thu.txt` và in dòng tổng kết `ĐẠT`/`HỎNG` ở cuối.
+Nếu có phép thử hỏng, tệp trả mã thoát khác 0.
+
+Kết quả hiện tại: 172/172 test đạt, cả 5 lần chạy đều `ĐẠT`.
+
+## Đóng gói jar
+
+```bat
+jar --create --file so-chi-tieu.jar --main-class ajp201.de04.mang.MayChuTcp -C bin .
+```
+
+Chạy từ jar (tham số là cổng, giống chạy bằng `-cp bin`):
+
+```bash
+java -jar so-chi-tieu.jar 9000
+java -cp so-chi-tieu.jar ajp201.de04.giaodien.ClientTcp localhost 9000
+```
