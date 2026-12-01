@@ -115,6 +115,11 @@ public class XuLyLenh {
         String nguoiGhi = phan[5];
         String ghiChu = phan.length > 6 ? String.join(" ", Arrays.copyOfRange(phan, 6, phan.length)) : null;
 
+        String chuaCoNganSach = batBuocNganSach(YearMonth.from(ngay));
+        if (chuaCoNganSach != null) {
+            return chuaCoNganSach;
+        }
+
         KetQua<Integer> ketQua = soChiTieu.ghi(loai, danhMuc, soTien, ngay, nguoiGhi, ghiChu);
         if (ketQua instanceof KetQua.Loi<Integer> loi) {
             return LOI + loi.thongDiep();
@@ -164,6 +169,11 @@ public class XuLyLenh {
 
         String nguoiGhi = phan[5];
         String ghiChu = phan.length > 6 ? String.join(" ", Arrays.copyOfRange(phan, 6, phan.length)) : null;
+
+        String chuaCoNganSach = batBuocNganSach(YearMonth.from(ngay));
+        if (chuaCoNganSach != null) {
+            return chuaCoNganSach;
+        }
 
         KetQua<KhoanChi> ketQua = soChiTieu.sua(id, danhMuc, soTien, ngay, nguoiGhi, ghiChu);
         if (ketQua instanceof KetQua.Loi<KhoanChi> loi) {
@@ -370,6 +380,18 @@ public class XuLyLenh {
 
     private static String tenThang(YearMonth thang) {
         return thang.getMonthValue() + "/" + thang.getYear();
+    }
+
+    /**
+     * Quy tắc của phiên làm việc: tháng phải có ngân sách trước khi ghi/sửa khoản.
+     * Trả về câu lỗi nếu tháng chưa đặt ngân sách, null nếu đã có.
+     */
+    private String batBuocNganSach(YearMonth thang) {
+        if (soChiTieu.nganSachCua(thang).isPresent()) {
+            return null;
+        }
+        return LOI + "tháng " + tenThang(thang) + " chưa đặt ngân sách"
+                + " — gõ NGANSACH " + thang + " <hạn mức> trước khi ghi thu chi";
     }
 
     /** Cảnh báo thêm sau GHI/SUA khi tháng của khoản đã vượt hạn mức; rỗng nếu chưa vượt. */

@@ -79,16 +79,20 @@ console đang ở bảng mã 437. Đây chỉ là lỗi hiển thị, dữ liệ
 
 ## Cú pháp lệnh của client
 
+Thứ tự làm việc: **đặt ngân sách tháng → ghi thu chi → xem, tổng hợp, báo cáo**.
+Tháng chưa đặt ngân sách thì `GHI`/`SUA` bị từ chối (xem lệnh `NGANSACH`).
+
 | Lệnh | Dạng đầy đủ | Ý nghĩa |
 |---|---|---|
-| `GHI` | `GHI <THU\|CHI> <DANH_MUC> <SỐ_TIỀN> <yyyy-MM-dd> <NGƯỜI_GHI> [GHI_CHÚ]` | Thêm một khoản, trả về id vừa cấp |
+| `NGANSACH` | `NGANSACH <yyyy-MM> <hạn mức>` | **Bắt buộc làm trước**: đặt hạn mức chi cho tháng |
+| `NGANSACH` | `NGANSACH <yyyy-MM>` | Xem ngân sách, đã chi và trạng thái của tháng |
+| `GHI` | `GHI <THU\|CHI> <DANH_MUC> <SỐ_TIỀN> <yyyy-MM-dd> <NGƯỜI_GHI> [GHI_CHÚ]` | Thêm một khoản, trả về id vừa cấp (cảnh báo nếu vượt hạn mức) |
 | `SUA` | `SUA <id> <DANH_MUC> <SỐ_TIỀN> <yyyy-MM-dd> <NGƯỜI_GHI> [GHI_CHÚ]` | Sửa nội dung một khoản theo id (giữ nguyên THU/CHI) |
 | `XOA` | `XOA <id>` | Xoá một khoản theo id |
 | `XEM` | `XEM [<từ ngày> <đến ngày>]` | Liệt kê khoản trong khoảng ngày, mới nhất trước; bỏ trống = tất cả, `*` = không giới hạn đầu đó |
 | `TONG` | `TONG <yyyy-MM>` | Tổng chi của tháng |
 | `TONGDM` | `TONGDM <yyyy-MM>` | Tổng chi theo từng danh mục trong tháng |
 | `TONGNGUOI` | `TONGNGUOI <yyyy-MM>` | Tổng chi theo từng người ghi trong tháng |
-| `NGANSACH` | `NGANSACH <yyyy-MM> [<hạn mức>]` | Đặt hạn mức chi cho tháng; bỏ hạn mức = xem ngân sách và trạng thái |
 | `BAOCAO` | `BAOCAO <yyyy-MM>` | In báo cáo tháng và ghi `data/bao-cao-YYYY-MM.txt` |
 | `THOAT` | `THOAT` (hoặc `THOÁT`) | Đóng kết nối |
 
@@ -97,6 +101,8 @@ Danh mục hợp lệ: `AN_UONG`, `DI_LAI`, `HOC_TAP`, `Y_TE`, `GIA_DINH`, `GIAI
 Ví dụ:
 
 ```
+NGANSACH 2026-11 2000000
+NGANSACH 2026-11
 GHI CHI AN_UONG 120000 2026-11-28 Hào đi chợ
 SUA 1 KHAC 150000 2026-11-28 Hào sửa lại số tiền
 XOA 2
@@ -105,8 +111,6 @@ XEM
 TONG 2026-11
 TONGDM 2026-11
 TONGNGUOI 2026-11
-NGANSACH 2026-11 2000000
-NGANSACH 2026-11
 BAOCAO 2026-11
 THOAT
 ```

@@ -30,11 +30,15 @@ public class ClientTcp {
         }
 
         System.out.println("Kết nối tới " + may + ":" + cong + " (gõ THOAT để thoát)");
-        System.out.println("Lệnh: GHI <THU|CHI> <danh mục> <số tiền> <yyyy-MM-dd> <người ghi> [ghi chú]");
+        System.out.println("Bước 1 — đặt ngân sách tháng (bắt buộc trước khi ghi thu chi):");
+        System.out.println("      NGANSACH <yyyy-MM> <hạn mức>   |   NGANSACH <yyyy-MM>  (xem lại)");
+        System.out.println("Bước 2 — ghi thu chi:");
+        System.out.println("      GHI <THU|CHI> <danh mục> <số tiền> <yyyy-MM-dd> <người ghi> [ghi chú]");
         System.out.println("      SUA <id> <danh mục> <số tiền> <yyyy-MM-dd> <người ghi> [ghi chú]");
-        System.out.println("      XOA <id>   |   XEM [<từ ngày> <đến ngày>]   |   TONG <yyyy-MM>");
-        System.out.println("      TONGDM <yyyy-MM>   |   TONGNGUOI <yyyy-MM>");
-        System.out.println("      NGANSACH <yyyy-MM> [<hạn mức>]   |   BAOCAO <yyyy-MM>");
+        System.out.println("      XOA <id>");
+        System.out.println("Bước 3 — xem và báo cáo:");
+        System.out.println("      XEM [<từ ngày> <đến ngày>]   |   TONG <yyyy-MM>");
+        System.out.println("      TONGDM <yyyy-MM>   |   TONGNGUOI <yyyy-MM>   |   BAOCAO <yyyy-MM>");
 
         try (Socket socket = new Socket(may, cong);
              BufferedReader banPhim = new BufferedReader(
