@@ -5,3 +5,6 @@
 *.pdf binary
 *.jar binary
 *.bat text eol=crlf
+
+# Ket qua kiem thuat do kiemthu.bat sinh ra voi CRLF tren Windows.
+docs/ket-qua-kiem-thu.txt text eol=crlf
