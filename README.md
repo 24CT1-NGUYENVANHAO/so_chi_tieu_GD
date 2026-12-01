@@ -31,7 +31,7 @@ sổ_chi_tiêu/
 ├── test/ajp201/de04/   kiểm thử JUnit Jupiter (172 test)
 ├── lib/                junit-platform-console-standalone-6.1.3.jar
 ├── bin/                đầu ra .class, không commit
-├── data/               so-chi-tieu.csv, ngan-sach.csv, bao-cao-YYYY-MM.txt
+├── data/               so.csv, ngan-sach.csv, bao-cao-YYYY-MM.txt
 ├── docs/               danh-sach-chuc-nang.md, so-do/, ket-qua-kiem-thu.txt
 ├── kiemthu.bat         chạy toàn bộ kiểm thử bằng một lệnh
 └── README.md
@@ -86,6 +86,10 @@ console đang ở bảng mã 437. Đây chỉ là lỗi hiển thị, dữ liệ
 | `XOA` | `XOA <id>` | Xoá một khoản theo id |
 | `XEM` | `XEM [<từ ngày> <đến ngày>]` | Liệt kê khoản trong khoảng ngày, mới nhất trước; bỏ trống = tất cả, `*` = không giới hạn đầu đó |
 | `TONG` | `TONG <yyyy-MM>` | Tổng chi của tháng |
+| `TONGDM` | `TONGDM <yyyy-MM>` | Tổng chi theo từng danh mục trong tháng |
+| `TONGNGUOI` | `TONGNGUOI <yyyy-MM>` | Tổng chi theo từng người ghi trong tháng |
+| `NGANSACH` | `NGANSACH <yyyy-MM> [<hạn mức>]` | Đặt hạn mức chi cho tháng; bỏ hạn mức = xem ngân sách và trạng thái |
+| `BAOCAO` | `BAOCAO <yyyy-MM>` | In báo cáo tháng và ghi `data/bao-cao-YYYY-MM.txt` |
 | `THOAT` | `THOAT` (hoặc `THOÁT`) | Đóng kết nối |
 
 Danh mục hợp lệ: `AN_UONG`, `DI_LAI`, `HOC_TAP`, `Y_TE`, `GIA_DINH`, `GIAI_TRI`, `KHAC`.
@@ -99,14 +103,20 @@ XOA 2
 XEM 2026-11-01 2026-11-30
 XEM
 TONG 2026-11
+TONGDM 2026-11
+TONGNGUOI 2026-11
+NGANSACH 2026-11 2000000
+NGANSACH 2026-11
+BAOCAO 2026-11
 THOAT
 ```
 
 ## Dữ liệu
 
-- `data/so-chi-tieu.csv` — sổ chi tiêu, ghi lại sau mỗi lần thêm/sửa/xoá.
+- `data/so.csv` — sổ chi tiêu, ghi lại sau mỗi lần thêm/sửa/xoá.
 - `data/ngan-sach.csv` — hạn mức theo tháng.
-- `data/bao-cao-YYYY-MM.txt` — báo cáo do luồng nền sinh ra.
+- `data/bao-cao-YYYY-MM.txt` — báo cáo do luồng nền sinh ra lúc 23:55 mỗi ngày,
+  hoặc do lệnh `BAOCAO` xuất ngay.
 
 Tệp chưa tồn tại được coi là sổ rỗng; chương trình tự tạo khi ghi lần đầu.
 Các tệp dữ liệu không được commit (xem `.gitignore`).
