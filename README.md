@@ -61,12 +61,16 @@ Mở hai cửa sổ dòng lệnh tại thư mục gốc.
 Cửa sổ 1 — máy chủ (tham số là cổng):
 
 ```bash
+chcp 65001
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 java -cp bin ajp201.de04.mang.MayChuTcp 9000
 ```
 
 Cửa sổ 2 — client:
 
 ```bash
+chcp 65001
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 java -cp bin ajp201.de04.giaodien.ClientTcp localhost 9000
 ```
 
